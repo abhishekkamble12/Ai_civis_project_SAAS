@@ -1,13 +1,16 @@
 ## Techsprint Multi-Agent AI System
 
-This project is a production-ready skeleton for a **supervisor‑orchestrated, multi‑agent AI system** with plug‑and‑play support for:
+This project is a production-ready skeleton for a **supervisor‑orchestrated, multi‑agent AI system** with:
 - A **Supervisor Agent** that routes user queries.
 - Domain agents:
   - **Legal Reasoner**
   - **Healthcare Benefit Agent**
   - **Procedure Guide**
-- A LangGraph‑based orchestration layer.
-- Stubs for **PostgreSQL** (structured memory) and **Qdrant** (vector memory) to support long, multi‑session conversations.
+  - **RAG Expert** (government schemes / policy expert)
+- A LangGraph‑based orchestration layer (with multilingual input/output shell).
+- **PostgreSQL** for user profiles, chat history, and graph state.
+- **Qdrant** (stubbed) for vector memory to support long, multi‑session conversations.
+- A **Streamlit** chat frontend and an optional **LiveKit + Deepgram** real‑time voice agent.
 
 ---
 
@@ -18,20 +21,27 @@ This project is a production-ready skeleton for a **supervisor‑orchestrated, m
   - `config.py` – settings/env configuration.
   - `llm/provider.py` – centralized LLM client (Groq by default).
   - `agents/`
-    - `base.py` – shared agent interfaces (`AgentInput`, `AgentOutput`).
+    - `base.py` – shared agent interfaces (`AgentInput`, `AgentOutput`, `Agent` protocol).
     - `legal.py` – legal reasoning agent.
     - `healthcare.py` – healthcare benefits agent.
     - `procedure.py` – procedural guidance agent.
+    - `rag_agent.py` – RAG‑style government schemes expert (LLM‑only for now, ready for Qdrant).
     - `supervisor.py` – supervisor that routes to the above agents.
+    - `translator.py` – multilingual shell (translate input → English, localize output → user language).
   - `orchestration/`
-    - `state.py` – `SupervisorState` definition.
-    - `graph.py` – LangGraph wiring of supervisor + agents.
+    - `state.py` – `SupervisorState` definition, including `user_context` and `user_language`.
+    - `graph.py` – LangGraph wiring of translator + supervisor + agents.
   - `memory/`
     - `postgres.py` – stub for structured memory via Postgres.
     - `qdrant_client.py` – stub for vector memory via Qdrant.
+  - `voice/`
+    - `adapter.py` – `GraphLLM` adapter that calls the LangGraph app from LiveKit.
+    - `main.py` – LiveKit worker entrypoint using Deepgram STT/TTS.
 - `infra/`
   - `docker-compose.yml` – services for `api`, `postgres`, and `qdrant`.
   - `Dockerfile.api` – API container image.
+  - `init.sql` – Postgres schema for `user_profiles` and `chat_history`.
+- `streamlit_app.py` – Streamlit chat UI for testing the API.
 
 ---
 
@@ -44,6 +54,8 @@ This project is a production-ready skeleton for a **supervisor‑orchestrated, m
 
 Optional (for full stack with external services):
 - **Docker + Docker Compose** (for Postgres and Qdrant).
+- **LiveKit** account & room setup (for the voice agent).
+- **Deepgram** API key (for STT/TTS in the voice agent).
 
 ---
 
@@ -61,6 +73,21 @@ You can also override defaults from `app/config.py`, for example:
 ENVIRONMENT=local
 API_HOST=0.0.0.0
 API_PORT=8000
+```
+
+For database and voice/LiveKit integration you can add:
+
+```env
+DATABASE_URL=postgresql://ai:ai_password@localhost:5432/ai_core
+
+LIVEKIT_URL=wss://your-livekit-instance.livekit.cloud
+LIVEKIT_API_KEY=your_livekit_api_key
+LIVEKIT_API_SECRET=your_livekit_api_secret
+
+# Deepgram API key (either spelling is accepted by config)
+DEEPGRAM_API_KEY=your_deepgram_api_key
+# or legacy:
+DEEPGRA_API_KEY=your_deepgram_api_key
 ```
 
 ---
@@ -134,7 +161,38 @@ curl -X POST http://localhost:8000/v1/chat ^
 
 ---
 
-## 7. Extending the System
+## 7. Streamlit Frontend (Multilingual Chat)
+
+From the project root, with the FastAPI backend running on port `8000`:
+
+```bash
+uv run streamlit run streamlit_app.py
+```
+
+In the Streamlit UI:
+- Backend URL should be `http://localhost:8000` (or your deployed FastAPI URL).
+- You can speak/type in Hindi, English, etc.; the backend’s translator agent will normalize to English, route via the supervisor, and localize responses back to your language.
+
+---
+
+## 8. LiveKit Voice Agent (Optional)
+
+With `LIVEKIT_*` and `DEEPGRAM_API_KEY` configured in `.env`, you can run the voice worker:
+
+```bash
+uv run python -m app.voice.main
+```
+
+This starts a LiveKit `VoicePipelineAgent` that:
+- Uses **Deepgram STT** (`nova-2-general`) for multilingual speech recognition.
+- Sends recognized text into the LangGraph supervisor graph via `GraphLLM`.
+- Uses **Deepgram TTS** (`aura-asteria-en`) to speak back the answer.
+
+Join the configured LiveKit room from a client to have real‑time voice conversations with the Techsprint assistant.
+
+---
+
+## 9. Extending the System
 
 - **Memory**:
   - Implement real queries/writes in `app/memory/postgres.py` and `app/memory/qdrant_client.py` to enable persistent short‑term and long‑term memory.

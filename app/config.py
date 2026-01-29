@@ -22,6 +22,15 @@ class Settings(BaseSettings):
     api_host: str = Field(default="0.0.0.0")
     api_port: int = Field(default=8000)
 
+    # LiveKit / Voice (optional, used by voice worker)
+    livekit_url: Optional[str] = Field(default=None, env="LIVEKIT_URL")
+    livekit_api_key: Optional[str] = Field(default=None, env="LIVEKIT_API_KEY")
+    livekit_api_secret: Optional[str] = Field(default=None, env="LIVEKIT_API_SECRET")
+
+    # Deepgram (note: DEEPGRAM_API_KEY is used by voice agent; DEEPGRA_API_KEY is accepted for compatibility)
+    deepgram_api_key: Optional[str] = Field(default=None, env="DEEPGRAM_API_KEY")
+    deepgra_api_key: Optional[str] = Field(default=None, env="DEEPGRA_API_KEY")
+
     # Database
     database_url: str = Field(
         default="postgresql://ai:ai_password@localhost:5432/ai_core",

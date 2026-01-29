@@ -8,6 +8,7 @@ from app.agents.base import AgentInput, AgentOutput
 from app.agents.healthcare import HealthcareBenefitAgent
 from app.agents.legal import LegalReasonerAgent
 from app.agents.procedure import ProcedureGuideAgent
+from app.agents.rag_agent import rag_agent
 from app.llm.provider import llm_provider
 from app.orchestration.state import SupervisorState, UserContext
 
@@ -22,13 +23,14 @@ class SupervisorAgent:
                 "You are a router for a multi-agent system with these agents:\n"
                 "- legal: legal reasoning and contracts\n"
                 "- healthcare: healthcare benefits and schemes (e.g. PM-JAY)\n"
-                "- procedure: step-by-step procedural guidance\n\n"
+                "- procedure: step-by-step procedural guidance\n"
+                "- rag_expert: specialized search for government schemes and policy documents (Best for complex policy questions)\n\n"
                 "You are speaking to {user_name}, who is a {user_role} with a "
                 "{technical_level} technical background.\n"
                 "They previously worked on or discussed: {last_topic}.\n\n"
                 "Given the user query and brief context, choose which ONE primary "
                 "agent should handle it. Respond with exactly one of: "
-                "\"legal\", \"healthcare\", or \"procedure\".\n\n"
+                "\"legal\", \"healthcare\", \"procedure\", or \"rag_expert\".\n\n"
                 "Episodic memory:\n{episodic_memory}\n\n"
                 "Shared context:\n{shared_context}\n\n"
                 "User query:\n{query}"
@@ -39,6 +41,7 @@ class SupervisorAgent:
             "legal": LegalReasonerAgent(),
             "healthcare": HealthcareBenefitAgent(),
             "procedure": ProcedureGuideAgent(),
+            "rag_expert": rag_agent,
         }
 
     @staticmethod
@@ -77,7 +80,9 @@ class SupervisorAgent:
         )
         content = getattr(result, "content", str(result)).strip().lower()
 
-        if "health" in content:
+        if "rag" in content or "expert" in content:
+            chosen = "rag_expert"
+        elif "health" in content:
             chosen = "healthcare"
         elif "procedure" in content or "guide" in content:
             chosen = "procedure"
@@ -90,6 +95,8 @@ class SupervisorAgent:
                 chosen = "healthcare"
             elif any(w in text for w in ["law", "legal", "contract"]):
                 chosen = "legal"
+            elif any(w in text for w in ["scheme", "policy", "benefit", "apply"]):
+                chosen = "rag_expert"
             else:
                 chosen = "procedure"
 

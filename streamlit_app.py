@@ -4,15 +4,16 @@ import httpx
 import streamlit as st
 
 
-st.set_page_config(page_title="Techsprint Multi-Agent Chat", page_icon="🤖")
+st.set_page_config(page_title="Techsprint Multilingual AI Chat", page_icon="🤖")
 
-st.title("Techsprint Multi-Agent Supervisor Demo")
-st.caption("Supervisor + Legal / Healthcare / Procedure agents (FastAPI backend)")
+st.title("Techsprint Multilingual Multi-Agent Assistant")
+st.caption("LangGraph supervisor + Legal / Healthcare / Procedure agents (FastAPI backend)")
 
 
 def get_backend_url() -> str:
     default = "http://localhost:8000"
-    return st.sidebar.text_input("Backend URL", value=default)
+    st.sidebar.subheader("Backend")
+    return st.sidebar.text_input("FastAPI URL", value=default)
 
 
 def get_user_and_session():
@@ -21,8 +22,13 @@ def get_user_and_session():
     if "session_id" not in st.session_state:
         st.session_state.session_id = f"session-{uuid.uuid4().hex[:8]}"
 
+    st.sidebar.subheader("Session")
     st.sidebar.text_input("User ID", value=st.session_state.user_id, key="user_id_input")
     st.sidebar.text_input("Session ID", value=st.session_state.session_id, key="session_id_input")
+    st.sidebar.markdown(
+        "This chat is backed by the Techsprint LangGraph supervisor and "
+        "supports multilingual input (auto-detected and translated to English)."
+    )
 
     # Sync back
     st.session_state.user_id = st.session_state.user_id_input
@@ -41,7 +47,7 @@ for msg in st.session_state.messages:
         st.markdown(msg["content"])
 
 
-if prompt := st.chat_input("Ask a question..."):
+if prompt := st.chat_input("Ask a question (you can speak in Hindi, English, etc.)..."):
     # Show user message
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
@@ -68,7 +74,8 @@ if prompt := st.chat_input("Ask a question..."):
     # Show assistant message
     assistant_content = reply
     if routed_agent:
-        assistant_content = f"**[{routed_agent} agent]**\n\n{reply}"
+        # routed_agent is the human-readable agent name from the backend
+        assistant_content = f"**[{routed_agent}]**\n\n{reply}"
 
     st.session_state.messages.append({"role": "assistant", "content": assistant_content})
     with st.chat_message("assistant"):
