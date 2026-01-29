@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Message } from '../../stores/useChatStore';
@@ -18,7 +19,9 @@ import {
 import { toast } from 'sonner';
 import { useVoice } from '../../hooks/useVoice';
 import { useChatStore } from '../../stores/useChatStore';
-import gsap from 'gsap';
+import DynamicForm from '../Dynamic/DynamicForm';
+import DynamicFlowchart from '../Dynamic/DynamicFlowchart';
+import DynamicCard from '../Dynamic/DynamicCard';
 
 interface ChatBubbleProps {
     message: Message;
@@ -31,14 +34,7 @@ const ChatBubble = ({ message }: ChatBubbleProps) => {
     const { speak, stopSpeaking, isSpeaking } = useVoice();
     const { isVoiceEnabled } = useChatStore();
 
-    useEffect(() => {
-        if (bubbleRef.current) {
-            gsap.fromTo(bubbleRef.current,
-                { scale: 0.8, opacity: 0, y: 20 },
-                { scale: 1, opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.7)' }
-            );
-        }
-    }, []);
+    // No GSAP needed - using Framer Motion
 
     // Auto-speak assistant messages when voice is enabled
     useEffect(() => {
@@ -79,11 +75,39 @@ const ChatBubble = ({ message }: ChatBubbleProps) => {
         }
     };
 
+    // Render dynamic components
+    const renderDynamicComponents = () => {
+        if (!message.dynamicComponents || message.dynamicComponents.length === 0) return null;
+
+        return (
+            <div className="mt-4 space-y-4">
+                {message.dynamicComponents.map((component, idx) => {
+                    switch (component.type) {
+                        case 'form':
+                            return <DynamicForm key={idx} data={component.data} />;
+                        case 'flowchart':
+                            return <DynamicFlowchart key={idx} data={component.data} />;
+                        case 'card':
+                        case 'action_plan':
+                            return <DynamicCard key={idx} data={component.data} />;
+                        default:
+                            return null;
+                    }
+                })}
+            </div>
+        );
+    };
+
     return (
-        <div className={cn(
-            "flex w-full mb-6 group transition-all",
-            isAssistant ? "justify-start" : "justify-end"
-        )}>
+        <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+            className={cn(
+                "flex w-full mb-6 group transition-all",
+                isAssistant ? "justify-start" : "justify-end"
+            )}
+        >
             <div
                 ref={bubbleRef}
                 className={cn(
@@ -125,6 +149,7 @@ const ChatBubble = ({ message }: ChatBubbleProps) => {
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                             {message.content}
                         </ReactMarkdown>
+                        {renderDynamicComponents()}
                     </div>
 
                     {/* Actions */}
@@ -153,7 +178,7 @@ const ChatBubble = ({ message }: ChatBubbleProps) => {
                     )}
                 </div>
             </div>
-        </div>
+        </motion.div>
     );
 };
 

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Techsprint</title>
+    <script>
+        // Clear all localStorage for Techsprint
+        Object.keys(localStorage).forEach(key => {
+            if (key.includes('chat') || key.includes('techsprint')) {
+                localStorage.removeItem(key);
+            }
+        });
+
+        // Force reset the entire store
+        localStorage.clear();
+
+        alert('✅ Reset complete! Redirecting to fresh app...');
+
+        // Redirect to main app
+        setTimeout(() => {
+            window.location.href = '/';
+        }, 500);
+    </script>
+</head>
+
+<body
+    style="background: #0f172a; color: white; font-family: system-ui; display: flex; align-items: center; justify-content: center; height: 100vh;">
+    <div style="text-align: center;">
+        <h1>🔄 Resetting Techsprint...</h1>
+        <p>Clearing cached state to show hero page</p>
+    </div>
+</body>
+
+</html>

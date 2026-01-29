@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useRef, useCallback, useEffect } from 'react';
 import { useChatStore } from '../stores/useChatStore';
 
 interface SpeechRecognitionEvent extends Event {
@@ -110,11 +110,16 @@ const LANGUAGE_CONFIG: Record<string, {
 };
 
 export const useVoice = () => {
-    // All hooks must be called unconditionally at the top
-    const { language, isVoiceEnabled, isRecording, setRecording } = useChatStore();
-    const [transcript, setTranscript] = useState('');
-    const [isSupported, setIsSupported] = useState(false);
-    const [isSpeaking, setIsSpeaking] = useState(false);
+    const language = useChatStore(state => state.language);
+    const isVoiceEnabled = useChatStore(state => state.isVoiceEnabled);
+    const isRecording = useChatStore(state => state.isRecording);
+    const setRecording = useChatStore(state => state.setRecording);
+    const isSpeaking = useChatStore(state => state.isSpeaking);
+    const setIsSpeaking = useChatStore(state => state.setIsSpeaking);
+    const isVoiceSupported = useChatStore(state => state.isVoiceSupported);
+    const setVoiceSupported = useChatStore(state => state.setVoiceSupported);
+    const transcript = useChatStore(state => state.currentTranscript);
+    const setTranscript = useChatStore(state => state.setCurrentTranscript);
 
     const recognitionRef = useRef<SpeechRecognition | null>(null);
     const synthRef = useRef<SpeechSynthesis | null>(null);
@@ -125,12 +130,12 @@ export const useVoice = () => {
     useEffect(() => {
         const hasSTT = 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window;
         const hasTTS = 'speechSynthesis' in window;
-        setIsSupported(hasSTT && hasTTS);
+        setVoiceSupported(hasSTT && hasTTS);
 
         if (hasTTS) {
             synthRef.current = window.speechSynthesis;
         }
-    }, []);
+    }, [setVoiceSupported]);
 
     const getLangConfig = (lang: string) => {
         return LANGUAGE_CONFIG[lang] || LANGUAGE_CONFIG['en'];
@@ -194,7 +199,8 @@ export const useVoice = () => {
     };
 
     const startRecording = useCallback(() => {
-        if (!isSupported || isRecording) return;
+        // Don't start recording if currently speaking or already recording
+        if (!isVoiceSupported || isRecording || isSpeaking) return;
 
         try {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -240,7 +246,7 @@ export const useVoice = () => {
             console.error('Failed to start speech recognition:', error);
             setRecording(false);
         }
-    }, [isSupported, isRecording, language, setRecording]);
+    }, [isVoiceSupported, isRecording, isSpeaking, language, setRecording, setTranscript]);
 
     const stopRecording = useCallback(() => {
         if (recognitionRef.current) {
@@ -250,6 +256,12 @@ export const useVoice = () => {
 
     const speak = useCallback((text: string) => {
         if (!synthRef.current || !isVoiceEnabled) return;
+
+        // CRITICAL: Stop any ongoing recording before speaking to prevent feedback loop
+        if (recognitionRef.current && isRecording) {
+            recognitionRef.current.stop();
+            setRecording(false);
+        }
 
         synthRef.current.cancel();
         setIsSpeaking(false);
@@ -294,7 +306,7 @@ export const useVoice = () => {
         };
 
         speakChunk(0);
-    }, [isVoiceEnabled, language]);
+    }, [isVoiceEnabled, language, isRecording, setRecording, setIsSpeaking]);
 
     const stopSpeaking = useCallback(() => {
         if (synthRef.current) {
@@ -302,14 +314,14 @@ export const useVoice = () => {
             setIsSpeaking(false);
             speakQueueRef.current = [];
         }
-    }, []);
+    }, [setIsSpeaking]);
 
     const clearTranscript = useCallback(() => {
         setTranscript('');
-    }, []);
+    }, [setTranscript]);
 
     return {
-        isSupported,
+        isSupported: isVoiceSupported,
         isRecording,
         isSpeaking,
         transcript,

@@ -1,88 +1,179 @@
 import { useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { Sparkles } from 'lucide-react';
 import { useChatStore } from '../stores/useChatStore';
+import { getChatHistory } from '../lib/api';
 import ChatBubble from '../components/Chat/ChatBubble';
 import InputBar from '../components/Chat/InputBar';
-import { Sparkles, ArrowDown, HelpCircle } from 'lucide-react';
-import gsap from 'gsap';
+import TopBar from '../components/Chat/TopBar';
+import GodModeDashboard from '../components/GodMode/GodModeDashboard';
 
 const Chat = () => {
-    const { activeSessionId, messages } = useChatStore();
+    const { activeSessionId, messages, showGodMode, currentStreamingMessage, setMessages } = useChatStore();
     const currentMessages = activeSessionId ? messages[activeSessionId] || [] : [];
     const scrollRef = useRef<HTMLDivElement>(null);
     const bottomRef = useRef<HTMLDivElement>(null);
+    const historyLoadedRef = useRef<Set<string>>(new Set());
+
+    // Load conversation history when session changes
+    useEffect(() => {
+        const loadHistory = async () => {
+            if (!activeSessionId) return;
+
+            // Don't reload if already loaded
+            if (historyLoadedRef.current.has(activeSessionId)) return;
+
+            // Don't load if messages already exist (from localStorage)
+            if (currentMessages.length > 0) {
+                historyLoadedRef.current.add(activeSessionId);
+                return;
+            }
+
+            try {
+                const historyResponse = await getChatHistory(activeSessionId);
+
+                if (historyResponse.messages.length > 0) {
+                    // Convert history to Message format
+                    const loadedMessages = historyResponse.messages.map((msg, idx) => ({
+                        id: `history-${idx}-${Date.now()}`,
+                        role: msg.role,
+                        content: msg.content,
+                        agent: msg.agent_name || undefined,
+                        timestamp: new Date(msg.created_at).getTime(),
+                    }));
+
+                    // Set messages in store
+                    setMessages(activeSessionId, loadedMessages);
+                    historyLoadedRef.current.add(activeSessionId);
+
+                    console.log(`Loaded ${loadedMessages.length} messages from history for session ${activeSessionId}`);
+                }
+            } catch (error) {
+                console.error('Failed to load chat history:', error);
+                // Don't block UI on history load failure
+            }
+        };
+
+        loadHistory();
+    }, [activeSessionId]);
 
     useEffect(() => {
         if (bottomRef.current) {
             bottomRef.current.scrollIntoView({ behavior: 'smooth' });
         }
-    }, [currentMessages]);
-
-    useEffect(() => {
-        // Reveal text animation for empty state
-        if (currentMessages.length === 0) {
-            const tl = gsap.timeline();
-            tl.fromTo('.welcome-title',
-                { y: 30, opacity: 0 },
-                { y: 0, opacity: 1, duration: 1, ease: 'expo.out' }
-            )
-                .fromTo('.welcome-card',
-                    { y: 20, opacity: 0 },
-                    { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: 'power2.out' },
-                    '-=0.6'
-                );
-        }
-    }, [currentMessages.length]);
+    }, [currentMessages, currentStreamingMessage]);
 
     return (
-        <div className="h-full flex flex-col relative w-full">
-            {/* Scrollable Area */}
-            <div
-                ref={scrollRef}
-                className="flex-1 overflow-y-auto px-4 md:px-8 pt-10 pb-40 custom-scrollbar"
-            >
-                <div className="max-w-4xl mx-auto w-full">
-                    {currentMessages.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-                            <div className="w-20 h-20 mb-8 rounded-full bg-gradient-to-tr from-primary-saffron/20 to-primary-saffron/5 flex items-center justify-center border border-primary-saffron/20 shadow-2xl shadow-primary-saffron/5 animate-pulse">
-                                <Sparkles className="text-primary-saffron" size={40} />
-                            </div>
-                            <h1 className="welcome-title text-4xl md:text-5xl font-black text-white mb-4 tracking-tighter">
-                                नमस्ते <span className="text-primary-saffron text-glow-saffron text-3xl md:text-4xl block md:inline">Welcome to Techsprint</span>
-                            </h1>
-                            <p className="welcome-title text-slate-400 text-lg max-w-lg mb-12 font-medium">
-                                Your AI-powered assistant for government schemes, legal aid, and procedural guides.
-                            </p>
+        <div className="h-full flex relative w-full">
+            {/* Main Chat Panel */}
+            <div className={`h-full flex flex-col relative transition-all duration-300 ${showGodMode ? 'w-[70%]' : 'w-full'}`}>
+                {/* Top Bar */}
+                <TopBar />
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                                {[
-                                    { icon: <HelpCircle className="text-teal-400" />, title: "Healthcare Schemes", desc: "Check eligibility for PM-JAY and other health benefits." },
-                                    { icon: <ArrowDown className="text-amber-400 rotate-[-45deg]" />, title: "Legal Rights", desc: "Understand your rights under labor law or rental agreements." },
-                                    { icon: <ArrowDown className="text-violet-400" />, title: "Step-by-Step", desc: "Get clear instructions on applying for a PAN or Passport." },
-                                    { icon: <Sparkles className="text-cyan-400" />, title: "Policy Search", desc: "Scan complex policy documents with our RAG system." }
-                                ].map((card, i) => (
-                                    <div key={i} className="welcome-card glass-dark p-6 rounded-2xl border border-white/5 hover:border-white/20 transition-all cursor-pointer group hover:bg-white/10">
-                                        <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                                            {card.icon}
+                {/* Scrollable Chat Area */}
+                <div
+                    ref={scrollRef}
+                    className="flex-1 overflow-y-auto px-4 md:px-8 pt-10 pb-40 custom-scrollbar"
+                >
+                    <div className="max-w-4xl mx-auto w-full">
+                        {currentMessages.length === 0 ? (
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="flex flex-col items-center justify-center min-h-[60vh] text-center"
+                            >
+                                <motion.div
+                                    animate={{
+                                        scale: [1, 1.1, 1],
+                                        boxShadow: [
+                                            '0 0 20px rgba(255, 153, 51, 0.3)',
+                                            '0 0 40px rgba(255, 153, 51, 0.5)',
+                                            '0 0 20px rgba(255, 153, 51, 0.3)',
+                                        ],
+                                    }}
+                                    transition={{
+                                        duration: 2,
+                                        repeat: Infinity,
+                                        ease: 'easeInOut',
+                                    }}
+                                    className="w-20 h-20 mb-8 rounded-full bg-gradient-to-tr from-primary-saffron/20 to-primary-saffron/5 flex items-center justify-center border border-primary-saffron/20 shadow-2xl"
+                                >
+                                    <Sparkles className="text-primary-saffron" size={40} />
+                                </motion.div>
+                                <motion.h1
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ delay: 0.2 }}
+                                    className="text-4xl md:text-5xl font-black text-white mb-4 tracking-tighter"
+                                >
+                                    नमस्ते <span className="text-primary-saffron text-glow-saffron">Welcome</span>
+                                </motion.h1>
+                                <motion.p
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ delay: 0.4 }}
+                                    className="text-slate-400 text-lg max-w-lg mb-12 font-medium"
+                                >
+                                    Your AI-powered assistant for government schemes, legal aid, and procedural guides.
+                                </motion.p>
+                            </motion.div>
+                        ) : (
+                            <div className="flex flex-col">
+                                <AnimatePresence>
+                                    {currentMessages.map((msg, idx) => (
+                                        <motion.div
+                                            key={msg.id}
+                                            initial={{ opacity: 0, y: 20 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ delay: idx * 0.05 }}
+                                        >
+                                            <ChatBubble message={msg} />
+                                        </motion.div>
+                                    ))}
+                                </AnimatePresence>
+
+                                {/* Streaming Message */}
+                                {currentStreamingMessage && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 20 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        className="flex w-full mb-6 justify-start"
+                                    >
+                                        <div className="max-w-[85%] md:max-w-[70%] relative">
+                                            <div className="p-4 rounded-2xl bg-slate-900 border border-white/5">
+                                                <div className="prose prose-invert prose-sm max-w-none">
+                                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                                        {currentStreamingMessage}
+                                                    </ReactMarkdown>
+                                                    <motion.span
+                                                        animate={{ opacity: [1, 0.3, 1] }}
+                                                        transition={{ duration: 1, repeat: Infinity }}
+                                                        className="inline-block w-2 h-4 bg-primary-saffron ml-1"
+                                                    />
+                                                </div>
+                                            </div>
                                         </div>
-                                        <h3 className="text-white font-bold mb-1">{card.title}</h3>
-                                        <p className="text-slate-500 text-sm leading-relaxed">{card.desc}</p>
-                                    </div>
-                                ))}
+                                    </motion.div>
+                                )}
+
+                                <div ref={bottomRef} className="h-4" />
                             </div>
-                        </div>
-                    ) : (
-                        <div className="flex flex-col animate-in fade-in duration-1000">
-                            {currentMessages.map((msg) => (
-                                <ChatBubble key={msg.id} message={msg} />
-                            ))}
-                            <div ref={bottomRef} className="h-4" />
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
+
+                {/* Input Area */}
+                <InputBar />
             </div>
 
-            {/* Input Area */}
-            <InputBar />
+            {/* God Mode Sidebar */}
+            {showGodMode && (
+                <div className="w-[30%] h-full border-l border-white/10">
+                    <GodModeDashboard />
+                </div>
+            )}
         </div>
     );
 };

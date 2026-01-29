@@ -1,10 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Sparkles, Languages, Paperclip, Mic, MicOff } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Send, Languages, Paperclip, Mic, MicOff } from 'lucide-react';
 import { useChat } from '../../hooks/useChat';
 import { useVoice } from '../../hooks/useVoice';
 import { useChatStore } from '../../stores/useChatStore';
 import { cn } from '../../lib/utils';
-import gsap from 'gsap';
+import VoiceWaveform from '../Voice/VoiceWaveform';
+import { soundEffects } from '../../lib/soundEffects';
+import { toast } from 'sonner';
 
 const InputBar = () => {
     const [message, setMessage] = useState('');
@@ -39,17 +42,10 @@ const InputBar = () => {
 
     const handleSend = () => {
         if (!message.trim() || isLoading) return;
+        soundEffects.playMessageSent(); // Play send sound
         sendMessage(message.trim());
         setMessage('');
         clearTranscript();
-
-        // Pulse animation on send
-        if (containerRef.current) {
-            gsap.fromTo(containerRef.current,
-                { scale: 1 },
-                { scale: 0.98, duration: 0.1, yoyo: true, repeat: 1, ease: 'power1.inOut' }
-            );
-        }
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -60,14 +56,20 @@ const InputBar = () => {
     };
 
     const handleVoiceToggle = () => {
-        if (!isVoiceSupported) return;
+        if (!isVoiceSupported) {
+            toast.error("Speech recognition not supported in this browser");
+            return;
+        }
 
         if (isRecording) {
             stopRecording();
-        } else if (isVoiceEnabled) {
-            startRecording();
         } else {
-            toggleVoice();
+            // Start recording immediately
+            startRecording();
+            // Also enable voice output if it was disabled
+            if (!isVoiceEnabled) {
+                toggleVoice();
+            }
         }
     };
 
@@ -79,14 +81,27 @@ const InputBar = () => {
 
     return (
         <div className="absolute bottom-0 left-0 w-full p-4 md:p-8 bg-gradient-to-t from-background-indigo via-background-indigo/90 to-transparent pointer-events-none">
-            <div
+            <motion.div
                 ref={containerRef}
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
                 className="max-w-4xl mx-auto glass rounded-2xl p-2 flex flex-col gap-2 pointer-events-auto shadow-2xl transition-all hover:border-white/20"
             >
                 {/* Error Display */}
                 {error && (
-                    <div className="mx-2 p-2 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm">
+                    <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="mx-2 p-2 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm"
+                    >
                         Failed to send message. Please try again.
+                    </motion.div>
+                )}
+
+                {/* Voice Waveform */}
+                {(isRecording || isSpeaking) && (
+                    <div className="mx-2 mb-2">
+                        <VoiceWaveform isRecording={isRecording} isSpeaking={isSpeaking} />
                     </div>
                 )}
 
@@ -100,10 +115,12 @@ const InputBar = () => {
                             <Languages size={20} />
                         </button>
                         {isVoiceSupported && (
-                            <button
+                            <motion.button
                                 onClick={handleVoiceToggle}
+                                whileHover={{ scale: 1.1 }}
+                                whileTap={{ scale: 0.9 }}
                                 className={cn(
-                                    "p-2 transition-colors rounded-lg hover:bg-white/5",
+                                    "p-2 transition-colors rounded-lg hover:bg-white/5 relative",
                                     isVoiceEnabled || isRecording
                                         ? "text-primary-saffron"
                                         : "text-slate-500 hover:text-primary-saffron"
@@ -111,7 +128,14 @@ const InputBar = () => {
                                 title={isRecording ? "Stop Recording" : isVoiceEnabled ? "Start Recording" : "Enable Voice"}
                             >
                                 {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
-                            </button>
+                                {isRecording && (
+                                    <motion.span
+                                        animate={{ scale: [1, 1.2, 1] }}
+                                        transition={{ duration: 1, repeat: Infinity }}
+                                        className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"
+                                    />
+                                )}
+                            </motion.button>
                         )}
                     </div>
 
@@ -127,78 +151,27 @@ const InputBar = () => {
                         disabled={isRecording}
                     />
 
-                    {/* Controls */}
-                    <div className="flex items-center gap-2 pb-2 px-2">
-                        {isRecording && (
-                            <div className="flex items-center gap-1.5 h-10 px-3 bg-red-500/10 text-red-400 rounded-xl border border-red-500/20 animate-in fade-in zoom-in">
-                                <div className="flex gap-1">
-                                    {[12, 18, 14, 20, 10].map((h, i) => (
-                                        <div
-                                            key={i}
-                                            className="w-1 bg-red-400 rounded-full animate-bounce"
-                                            style={{ height: h, animationDelay: `${i * 0.1}s`, animationDuration: '0.6s' }}
-                                        />
-                                    ))}
-                                </div>
-                                <span className="text-xs font-bold uppercase tracking-wider">Recording</span>
-                            </div>
+                    {/* Send Button */}
+                    <motion.button
+                        onClick={handleSend}
+                        disabled={!message.trim() || isLoading}
+                        whileHover={{ scale: message.trim() && !isLoading ? 1.05 : 1 }}
+                        whileTap={{ scale: message.trim() && !isLoading ? 0.95 : 1 }}
+                        className={cn(
+                            "p-3 rounded-xl transition-all shadow-lg flex items-center justify-center",
+                            message.trim() && !isLoading
+                                ? "bg-primary-saffron text-white shadow-primary-saffron/20"
+                                : "bg-slate-800 text-slate-500 opacity-50 cursor-not-allowed"
                         )}
-
-                        {isSpeaking && (
-                            <div className="flex items-center gap-1.5 h-10 px-3 bg-green-500/10 text-green-400 rounded-xl border border-green-500/20 animate-in fade-in zoom-in">
-                                <div className="flex gap-1">
-                                    {[10, 16, 12, 18, 8].map((h, i) => (
-                                        <div
-                                            key={i}
-                                            className="w-1 bg-green-400 rounded-full animate-pulse"
-                                            style={{ height: h, animationDelay: `${i * 0.1}s` }}
-                                        />
-                                    ))}
-                                </div>
-                                <span className="text-xs font-bold uppercase tracking-wider">Speaking</span>
-                            </div>
+                    >
+                        {isLoading ? (
+                            <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                        ) : (
+                            <Send size={20} />
                         )}
-
-                        {isVoiceEnabled && !isRecording && !isSpeaking && (
-                            <div className="flex items-center gap-1.5 h-10 px-3 bg-teal-500/10 text-teal-400 rounded-xl border border-teal-500/20 animate-in fade-in zoom-in">
-                                <Mic size={12} />
-                                <span className="text-xs font-bold uppercase tracking-wider">Voice ON</span>
-                            </div>
-                        )}
-
-                        <button
-                            onClick={handleSend}
-                            disabled={!message.trim() || isLoading}
-                            className={cn(
-                                "p-3 rounded-xl transition-all shadow-lg active:scale-95 flex items-center justify-center",
-                                message.trim() && !isLoading
-                                    ? "bg-primary-saffron text-white shadow-primary-saffron/20"
-                                    : "bg-slate-800 text-slate-500 opacity-50 cursor-not-allowed"
-                            )}
-                        >
-                            {isLoading ? (
-                                <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-                            ) : (
-                                <Send size={20} />
-                            )}
-                        </button>
-                    </div>
+                    </motion.button>
                 </div>
-
-                {/* Footer info */}
-                <div className="flex items-center justify-between px-3 pb-1 text-[10px] text-slate-500 font-medium uppercase tracking-widest">
-                    <div className="flex items-center gap-1.5">
-                        <Sparkles size={10} className="text-primary-saffron" />
-                        <span>AI Agent Status: Active • Multi-model Mode</span>
-                        {!isVoiceSupported && (
-                            <span className="text-yellow-500">• Voice Not Supported</span>
-                        )}
-                    </div>
-                    <div>
-                        Shift + Enter for new line
-                    </div>
-                </div>
-            </div>
+            </motion.div>
         </div>
     );
 };
