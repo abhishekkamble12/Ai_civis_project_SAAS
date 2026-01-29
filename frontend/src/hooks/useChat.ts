@@ -2,6 +2,19 @@ import { useMutation } from '@tanstack/react-query';
 import { sendChatMessage, type ChatRequest } from '../lib/api';
 import { useChatStore, type Message } from '../stores/useChatStore';
 
+// Map language codes to full names expected by backend translator
+const LANGUAGE_MAP: Record<string, string> = {
+    'en': 'English',
+    'hi': 'Hindi',
+    'mr': 'Marathi',
+    'ta': 'Tamil',
+    'gu': 'Gujarati',
+    'kn': 'Kannada',
+    'te': 'Telugu',
+    'ml': 'Malayalam',
+    'pa': 'Punjabi',
+};
+
 export const useChat = () => {
     const { userId, activeSessionId, addMessage, language } = useChatStore();
 
@@ -13,7 +26,7 @@ export const useChat = () => {
                 user_id: userId,
                 session_id: activeSessionId,
                 message,
-                user_language: language,
+                user_language: LANGUAGE_MAP[language] || 'English',
             };
 
             return sendChatMessage(request);
@@ -25,12 +38,14 @@ export const useChat = () => {
                 id: crypto.randomUUID(),
                 role: 'assistant',
                 content: data.reply,
-                agent: data.routed_agent,
+                agent: data.routed_agent || undefined,
                 timestamp: Date.now(),
             };
 
             addMessage(activeSessionId, botMessage);
         },
+        retry: 2,
+        retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
     });
 
     const sendMessage = (content: string) => {

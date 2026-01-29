@@ -5,6 +5,7 @@ import logging
 
 import asyncpg
 from fastapi import Depends, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel
 
@@ -23,7 +24,34 @@ class ChatResponse(BaseModel):
     routed_agent: str | None
 
 
+class HistoryMessage(BaseModel):
+    role: str
+    content: str
+    agent_name: str | None
+    created_at: str
+
+
+class HistoryResponse(BaseModel):
+    session_id: str
+    messages: list[HistoryMessage]
+
+
 app = FastAPI(title="Multi-Agent Supervisor System")
+
+# Configure CORS to allow frontend requests
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",  # Vite default dev server
+        "http://localhost:3000",  # Alternative React dev server
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 graph_app = build_supervisor_graph()
 
 
@@ -151,6 +179,10 @@ async def chat(
         "agent_results": {},
         "task_type": "single",
     }
+    
+    # Inject memory into state for agent access
+    if memory is not None:
+        initial_state["_memory"] = memory  # type: ignore
 
     result_state: SupervisorState = await graph_app.ainvoke(initial_state)  # type: ignore[assignment]
     reply = result_state.get("final_response") or ""
@@ -165,9 +197,53 @@ async def chat(
             content=reply,
             agent_name=routed_agent,
         )
+        
+        # 3. Update episodic memory with conversation topic
+        if routed_agent and reply:
+            topic_summary = f"Discussed {routed_agent} topic: {message[:50]}..."
+            await memory.update_episodic_memory(user_id, topic_summary)
 
     return ChatResponse(
         session_id=session_id,
         reply=reply,
         routed_agent=routed_agent,
     )
+
+
+@app.get("/v1/history/{session_id}", response_model=HistoryResponse)
+async def get_history(
+    session_id: str,
+    pool: Optional[asyncpg.Pool] = Depends(get_db_pool),
+) -> HistoryResponse:
+    """Get chat history for a session. Returns empty list if session doesn't exist."""
+    if pool is None:
+        return HistoryResponse(session_id=session_id, messages=[])
+    
+    try:
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(
+                """
+                SELECT role, content, agent_name, created_at
+                FROM chat_history
+                WHERE session_id = $1
+                ORDER BY created_at ASC
+                """,
+                session_id,
+            )
+        
+        messages = [
+            HistoryMessage(
+                role=row["role"],
+                content=row["content"],
+                agent_name=row["agent_name"],
+                created_at=row["created_at"].isoformat(),
+            )
+            for row in rows
+        ]
+        
+        return HistoryResponse(session_id=session_id, messages=messages)
+    
+    except Exception as e:
+        logger.warning(f"Failed to fetch history for session {session_id}: {e}")
+        # Return empty history instead of failing
+        return HistoryResponse(session_id=session_id, messages=[])

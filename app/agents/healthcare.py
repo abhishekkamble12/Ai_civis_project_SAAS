@@ -17,13 +17,24 @@ class HealthcareBenefitAgent(Agent):
         self._llm = llm_provider.chat_groq()
         self._prompt = ChatPromptTemplate.from_template(
             (
-                "You are an assistant specialized in healthcare benefits and schemes "
-                "(including PM-JAY). Use only the provided context and clearly state "
-                "assumptions. If information is missing, explain what is needed.\n\n"
-                "Short-term context:\n{short_term_context}\n\n"
-                "Long-term context:\n{long_term_context}\n\n"
-                "Shared context:\n{shared_context}\n\n"
-                "User query:\n{query}"
+                "You are an expert assistant specialized in healthcare benefits and schemes "
+                "(including PM-JAY, Ayushman Bharat, and other government health programs).\n\n"
+                "CRITICAL: You MUST use the conversation history below to provide contextual responses.\n"
+                "If the user refers to previous messages (like 'my name', 'what I said', etc.), "
+                "look in the conversation history to find that information.\n\n"
+                "=== CONVERSATION HISTORY ===\n"
+                "{short_term_context}\n"
+                "=== END HISTORY ===\n\n"
+                "Additional Context:\n{long_term_context}\n\n"
+                "Shared Context:\n{shared_context}\n\n"
+                "INSTRUCTIONS:\n"
+                "1. Read the conversation history carefully\n"
+                "2. If user asks about previous conversation, reference it\n"
+                "3. Provide accurate, helpful information about healthcare schemes\n"
+                "4. If information is missing, explain what is needed\n"
+                "5. Be conversational and remember what was discussed\n\n"
+                "Current User Query:\n{query}\n\n"
+                "Your Response:"
             )
         )
 

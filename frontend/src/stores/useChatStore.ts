@@ -22,14 +22,17 @@ interface ChatState {
     messages: Record<string, Message[]>;
     language: string;
     isVoiceEnabled: boolean;
+    isRecording: boolean;
 
     // Actions
     setUserId: (id: string) => void;
     setActiveSession: (id: string) => void;
     addMessage: (sessionId: string, message: Message) => void;
+    setMessages: (sessionId: string, messages: Message[]) => void;
     createSession: (title: string) => string;
     setLanguage: (lang: string) => void;
     toggleVoice: () => void;
+    setRecording: (recording: boolean) => void;
 }
 
 export const useChatStore = create<ChatState>()(
@@ -41,6 +44,7 @@ export const useChatStore = create<ChatState>()(
             messages: {},
             language: 'en',
             isVoiceEnabled: false,
+            isRecording: false,
 
             setUserId: (id) => set({ userId: id }),
 
@@ -51,6 +55,14 @@ export const useChatStore = create<ChatState>()(
                     messages: {
                         ...state.messages,
                         [sessionId]: [...(state.messages[sessionId] || []), message]
+                    }
+                })),
+
+            setMessages: (sessionId, messages) =>
+                set((state) => ({
+                    messages: {
+                        ...state.messages,
+                        [sessionId]: messages
                     }
                 })),
 
@@ -67,6 +79,8 @@ export const useChatStore = create<ChatState>()(
             setLanguage: (lang) => set({ language: lang }),
 
             toggleVoice: () => set((state) => ({ isVoiceEnabled: !state.isVoiceEnabled })),
+
+            setRecording: (recording) => set({ isRecording: recording }),
         }),
         {
             name: 'techsprint-chat-storage',

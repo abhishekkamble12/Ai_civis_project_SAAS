@@ -43,7 +43,12 @@ const Sidebar = () => {
         { code: 'en', name: 'English' },
         { code: 'hi', name: 'हिंदी' },
         { code: 'mr', name: 'मराठी' },
-        { code: 'ta', name: 'தமிழ்' }
+        { code: 'ta', name: 'தமிழ்' },
+        { code: 'gu', name: 'ગુજરાતી' },
+        { code: 'kn', name: 'ಕನ್ನಡ' },
+        { code: 'te', name: 'తెలుగు' },
+        { code: 'ml', name: 'മലയാളം' },
+        { code: 'pa', name: 'ਪੰਜਾਬੀ' }
     ];
 
     return (

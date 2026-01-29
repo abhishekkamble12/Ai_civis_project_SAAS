@@ -7,6 +7,7 @@ export const api = axios.create({
     headers: {
         'Content-Type': 'application/json',
     },
+    timeout: 30000, // 30 second timeout
 });
 
 export interface ChatRequest {
@@ -19,7 +20,7 @@ export interface ChatRequest {
 export interface ChatResponse {
     session_id: string;
     reply: string;
-    routed_agent: 'healthcare' | 'legal' | 'procedure' | 'rag_expert';
+    routed_agent: 'healthcare' | 'legal' | 'procedure' | 'rag_expert' | null;
 }
 
 export const sendChatMessage = async (data: ChatRequest): Promise<ChatResponse> => {

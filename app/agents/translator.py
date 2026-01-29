@@ -27,7 +27,13 @@ class TranslatorAgent:
                 "You are a translation assistant.\n"
                 "You MUST respond with a single JSON object only, no other text.\n"
                 "The JSON schema is:\n"
-                '{{"detected_language": "<language-name-or-code>", "english_query": "<query-in-english>"}}\n\n'
+                '{{"detected_language": "<language-name>", "english_query": "<query-in-english>"}}\n\n'
+                "IMPORTANT: For detected_language, use the FULL language name:\n"
+                "- Hindi (not hi or hi-IN)\n"
+                "- Marathi (not mr or mr-IN)\n"
+                "- Tamil (not ta or ta-IN)\n"
+                "- English (not en or en-US)\n"
+                "- Gujarati, Kannada, Telugu, Malayalam, Punjabi, etc.\n\n"
                 "If the input is already in English, set detected_language to \"English\" "
                 "and copy the text into english_query.\n"
                 "If the input is empty or whitespace, set english_query to an empty string.\n\n"
@@ -37,10 +43,17 @@ class TranslatorAgent:
 
         self._output_prompt = ChatPromptTemplate.from_template(
             (
-                "You are a translation assistant.\n"
-                "Translate the following English text into {target_language}.\n"
-                "Return only the translated text with no explanations.\n\n"
-                "English text:\n{english_text}"
+                "You are an expert translation assistant.\n"
+                "Translate the following English text into {target_language}.\n\n"
+                "CRITICAL INSTRUCTIONS:\n"
+                "1. Translate NATURALLY and FLUENTLY in {target_language}\n"
+                "2. Maintain the meaning and tone of the original text\n"
+                "3. Use proper grammar and natural phrasing\n"
+                "4. Return ONLY the translated text, no explanations or notes\n"
+                "5. Do NOT include phrases like 'Here is the translation' or 'Translation:'\n"
+                "6. If {target_language} is English, return the text as-is\n\n"
+                "English text to translate:\n{english_text}\n\n"
+                "Translation in {target_language}:"
             )
         )
 

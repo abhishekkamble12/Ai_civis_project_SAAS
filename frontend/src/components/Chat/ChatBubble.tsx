@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Message } from '../../stores/useChatStore';
@@ -11,10 +11,13 @@ import {
     Bot,
     User as UserIcon,
     Copy,
-    Check
+    Check,
+    Volume2,
+    VolumeX
 } from 'lucide-react';
-import { useState } from 'react';
 import { toast } from 'sonner';
+import { useVoice } from '../../hooks/useVoice';
+import { useChatStore } from '../../stores/useChatStore';
 import gsap from 'gsap';
 
 interface ChatBubbleProps {
@@ -25,6 +28,8 @@ const ChatBubble = ({ message }: ChatBubbleProps) => {
     const isAssistant = message.role === 'assistant';
     const bubbleRef = useRef<HTMLDivElement>(null);
     const [copied, setCopied] = useState(false);
+    const { speak, stopSpeaking, isSpeaking } = useVoice();
+    const { isVoiceEnabled } = useChatStore();
 
     useEffect(() => {
         if (bubbleRef.current) {
@@ -34,6 +39,17 @@ const ChatBubble = ({ message }: ChatBubbleProps) => {
             );
         }
     }, []);
+
+    // Auto-speak assistant messages when voice is enabled
+    useEffect(() => {
+        if (isAssistant && isVoiceEnabled && message.content && !isSpeaking) {
+            // Small delay to ensure the message is rendered
+            const timer = setTimeout(() => {
+                speak(message.content);
+            }, 800);
+            return () => clearTimeout(timer);
+        }
+    }, [isAssistant, isVoiceEnabled, message.content, speak, isSpeaking]);
 
     const getAgentTheme = (agent?: string) => {
         switch (agent?.toLowerCase()) {
@@ -53,6 +69,14 @@ const ChatBubble = ({ message }: ChatBubbleProps) => {
         setCopied(true);
         toast.success('Copied to clipboard');
         setTimeout(() => setCopied(false), 2000);
+    };
+
+    const handleSpeak = () => {
+        if (isSpeaking) {
+            stopSpeaking();
+        } else {
+            speak(message.content);
+        }
     };
 
     return (
@@ -105,7 +129,19 @@ const ChatBubble = ({ message }: ChatBubbleProps) => {
 
                     {/* Actions */}
                     {isAssistant && (
-                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                            <button
+                                onClick={handleSpeak}
+                                className={cn(
+                                    "p-1.5 hover:bg-white/10 rounded-md transition-colors",
+                                    isSpeaking
+                                        ? "text-green-400"
+                                        : "text-slate-400 hover:text-white"
+                                )}
+                                title={isSpeaking ? "Stop speaking" : "Read aloud"}
+                            >
+                                {isSpeaking ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                            </button>
                             <button
                                 onClick={copyToClipboard}
                                 className="p-1.5 hover:bg-white/10 rounded-md text-slate-400 hover:text-white transition-colors"

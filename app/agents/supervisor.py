@@ -111,12 +111,28 @@ class SupervisorAgent:
             return state
 
         agent = self._agents[agent_key]
+        
+        # Inject memory context from PostgreSQL
+        short_term_context = ""
+        memory = state.get("_memory")  # type: ignore
+        
+        if memory is not None:
+            try:
+                recent_turns = await memory.fetch_recent_turns(
+                    session_id=state["session_id"], 
+                    limit=20
+                )
+                short_term_context = "\n".join(recent_turns) if recent_turns else ""
+            except Exception:
+                # Graceful degradation if memory fetch fails
+                short_term_context = ""
+        
         agent_input = AgentInput(
             query=query,
             session_id=state["session_id"],
             user_id=state["user_context"]["user_id"],
-            short_term_context="",  # wired later via memory layer
-            long_term_context="",
+            short_term_context=short_term_context,
+            long_term_context="",  # TODO: Implement vector memory
             shared_context=state.get("shared_context", ""),
         )
         output: AgentOutput = await agent.run(agent_input)

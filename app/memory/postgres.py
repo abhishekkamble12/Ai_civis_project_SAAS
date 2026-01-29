@@ -55,4 +55,40 @@ class PostgresMemory:
                 agent_name,
             )
 
+    async def update_episodic_memory(self, user_id: str, topic: str) -> None:
+        """Update user's episodic memory with a new topic, keeping last 5."""
+        async with self._pool.acquire() as conn:
+            # Get current episodic memory
+            row = await conn.fetchrow(
+                "SELECT episodic_memory FROM user_profiles WHERE user_id = $1",
+                user_id
+            )
+            
+            if row is None:
+                # Create user profile if it doesn't exist
+                await conn.execute(
+                    """
+                    INSERT INTO user_profiles (user_id, static_context, episodic_memory)
+                    VALUES ($1, $2, $3)
+                    """,
+                    user_id,
+                    {"name": "Guest", "role": "guest", "technical_level": "beginner"},
+                    [topic]
+                )
+                return
+            
+            current_memory = row["episodic_memory"] or []
+            # Add new topic and keep last 5
+            updated_memory = (current_memory + [topic])[-5:]
+            
+            await conn.execute(
+                """
+                UPDATE user_profiles 
+                SET episodic_memory = $2, updated_at = CURRENT_TIMESTAMP
+                WHERE user_id = $1
+                """,
+                user_id,
+                updated_memory
+            )
+
 
