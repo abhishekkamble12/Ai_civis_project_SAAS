@@ -1,0 +1,63 @@
+## Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.dll
+
+## Virtual environments
+venv/
+.venv/
+env/
+.env/
+venv*/ 
+
+## Build / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+
+## Logs & runtime files
+*.log
+*.pid
+*.out
+*.err
+
+## Jupyter / notebooks
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+## IDE / editor
+.vscode/
+.idea/
+*.code-workspace
+
+## OS / misc
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+## Environment & secrets
+.env
+.env.*.local
+.env.local
+*.env.backup
+
+## Cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+## Coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+## FastAPI / Uvicorn
+*.db-journal
+
