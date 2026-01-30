@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\typer\models.py
+# hypothesis_version: 6.151.4
+
+['CommandFunctionType', 'DefaultType', 'Typer', 'TyperCommand', 'TyperGroup', '[OPTIONS]', 'strict']

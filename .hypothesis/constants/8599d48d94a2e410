@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\shellingham\_core.py
+# hypothesis_version: 6.151.4
+
+['ash', 'bash', 'cmd', 'csh', 'dash', 'elvish', 'fish', 'ksh', 'nu', 'powershell', 'pwsh', 'sh', 'tcsh', 'xonsh', 'zsh']

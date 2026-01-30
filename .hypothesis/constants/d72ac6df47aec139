@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\llm\_provider_format\anthropic.py
+# hypothesis_version: 6.151.4
+
+['(empty)', 'assistant', 'base64', 'content', 'data', 'description', 'function_call', 'function_call_output', 'id', 'image', 'input', 'input_schema', 'is_error', 'media_type', 'message', 'name', 'parameters', 'role', 'serialized_image', 'source', 'system', 'text', 'tool_result', 'tool_use', 'tool_use_id', 'type', 'url', 'user', 'utf-8', '{}']

@@ -1,0 +1,4 @@
+# file: D:\techsprint\app\voice\state.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.5, 0.7, 'aura-asteria-en', 'confidence', 'en', 'error', 'es', 'hi', 'high', 'idle', 'interrupted', 'is_final', 'language', 'listening', 'low', 'medium', 'processing', 'speaking', 'text', 'timestamp']

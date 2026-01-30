@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\stt\stt.py
+# hypothesis_version: 6.151.4
+
+[0.0, 'STT._metrics_task', 'TEvent', 'attempt', 'chunk', 'end_of_speech', 'error', 'final_transcript', 'interim_transcript', 'metrics_collected', 'preflight_transcript', 'recognition_usage', 'start_of_speech', 'streamed', 'stt_error', 'tts', 'unknown', 'unreachable', 'word']

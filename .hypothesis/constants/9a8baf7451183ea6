@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\rtc\media_devices.py
+# hypothesis_version: 6.151.4
+
+[0.0, 1000.0, 480, 4800, 48000, 'index', 'int16', 'max_input_channels', 'max_output_channels', 'sd.InputStream']

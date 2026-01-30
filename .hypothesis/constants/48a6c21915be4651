@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\tokenize\_basic_sent.py
+# hypothesis_version: 6.151.4
+
+[' \\1<prd>', ' \\1<prd> ', ' \\1<stop> \\2', '(Inc|Ltd|Jr|Sr|Co)', '(Mr|St|Mrs|Ms|Dr)[.]', '([.!?。！？])(?![\\"”])', '([.!?。！？])([\\"”])', '([0-9])', '([A-Za-z])', '.', '<nel>', '<nel><stop>', '<prd>', '<prd>\\1', '<stop>', 'Ph.D', 'Ph.D.', 'Ph<prd>D<prd>', '[.]', '[.] ', '\\.{2,}', '\\1<prd>', '\\1<prd>\\2', '\\1<prd>\\2<prd>', '\\1<stop>', '\\1<stop> \\2', '\\1\\2<stop>', '\\s']

@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\voice\room_io\_pre_connect_audio.py
+# hypothesis_version: 6.151.4
+
+[1.0, 'audio/opus', 'channels', 'codecs=opus', 'delta_time', 'duration', 'participant', 'sampleRate', 'sample_rate', 'trackId', 'track_id']

@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\rtc\_ffi_client.py
+# hypothesis_version: 6.151.4
+
+[b'python', '%s:%s:%s - %s', '1', 'Darwin', 'FFI Panic: ', 'FfiClient', 'LIVEKIT_LIB_PATH', 'LIVEKIT_RTC_DEBUG', 'Linux', 'T', 'Windows', 'ascii', 'liblivekit_ffi.dylib', 'liblivekit_ffi.so', 'libwebrtc', 'livekit', 'livekit_ffi.dll', 'logs', 'message', 'panic', 'true']

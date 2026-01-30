@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\stt\__init__.py
+# hypothesis_version: 6.151.4
+
+['FallbackAdapter', 'MultiSpeakerAdapter', 'RecognitionUsage', 'RecognizeStream', 'STT', 'STTCapabilities', 'STTError', 'SpeechData', 'SpeechEvent', 'SpeechEventType', 'SpeechStream', 'StreamAdapter', 'StreamAdapterWrapper']

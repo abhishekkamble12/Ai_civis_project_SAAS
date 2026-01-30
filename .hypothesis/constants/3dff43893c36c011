@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\utils\hw\cpu.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.5, 1.0, 2.0, 100.0, 100000, 1000000, 1000000000, 'NUM_CPUS', 'max', 'usage_usec']

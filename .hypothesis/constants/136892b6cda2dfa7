@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\inference\llm.py
+# hypothesis_version: 6.151.4
+
+[5.0, 15.0, 120, 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET', 'LK_OPENAI_DEBUG', 'assistant', 'audio', 'auto', 'chat_ctx', 'default', 'extra_content', 'extra_headers', 'flex', 'fnc_ctx', 'function', 'high', 'include_usage', 'livekit', 'low', 'medium', 'name', 'none', 'openai', 'openai/gpt-4.1', 'openai/gpt-4.1-mini', 'openai/gpt-4.1-nano', 'openai/gpt-4o', 'openai/gpt-4o-mini', 'openai/gpt-5', 'openai/gpt-5-mini', 'openai/gpt-5-nano', 'openai/gpt-oss-120b', 'parallel_tool_calls', 'priority', 'required', 'response_format', 'scale', 'stop', 'text', 'tool_calls', 'tool_choice', 'type']

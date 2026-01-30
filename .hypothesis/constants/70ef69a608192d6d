@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\voice\ivr\ivr_activity.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.85, 1.0, 5.0, 'agent_state_changed', 'away', 'idle', 'listening', 'user_state_changed']

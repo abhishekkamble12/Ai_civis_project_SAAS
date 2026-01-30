@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\rtc\audio_frame.py
+# hypothesis_version: 6.151.4
+
+['AudioFrame', 'B', 'data', 'h', 'num_channels', 'sample_rate', 'samples_per_channel', 'utf-8', 'wb']

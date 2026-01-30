@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\telemetry\traces.py
+# hypothesis_version: 6.151.4
+
+[1000000000.0, 1000, 30000, 'Authorization', 'Content-Length', 'Content-Type', 'agent_handoff', 'agent_name', 'application/json', 'application/protobuf', 'arguments', 'assistant', 'audio', 'audio/ogg', 'chat item', 'chat.item', 'chat_history', 'chat_history.json', 'content', 'developer', 'e2e_latency', 'end_of_turn_delay', 'error', 'finished uploading', 'form-data', 'function', 'function_call', 'function_call_output', 'header', 'header.binpb', 'id', 'job_id', 'livekit-agents', 'llm_node_ttft', 'logger.name', 'message', 'name', 'rb', 'recording.ogg', 'role', 'room', 'room_id', 'session report', 'session.options', 'started_speaking_at', 'stopped_speaking_at', 'system', 'tool_calls', 'transcription_delay', 'tts_node_ttfb', 'type', 'unspecified', 'user']

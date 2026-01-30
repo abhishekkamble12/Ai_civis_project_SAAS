@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\types.py
+# hypothesis_version: 6.151.4
+
+[0.1, 2.0, 10.0, 'NOT_GIVEN', 'TimedString', '_T', 'lk.agent.state', 'lk.chat', 'lk.publish_on_behalf', 'lk.segment_id', 'lk.timed_transcripts', 'lk.transcription']

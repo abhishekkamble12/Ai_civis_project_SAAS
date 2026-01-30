@@ -15,7 +15,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Room, RoomEvent, Track } from 'livekit-client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, MicOff, Phone, PhoneOff, Volume2, VolumeX } from 'lucide-react';
+import { Mic, MicOff, Phone, PhoneOff, Volume2 } from 'lucide-react';
 
 interface LiveKitVoiceProps {
     language?: string;
@@ -47,7 +47,7 @@ export const LiveKitVoice = ({
     const [isMuted, setIsMuted] = useState(false);
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [isListening, setIsListening] = useState(false);
-    const [audioLevel, setAudioLevel] = useState(0);
+    const [_audioLevel, setAudioLevel] = useState(0);
     const [transcript, setTranscript] = useState('');
     const [agentResponse, setAgentResponse] = useState('');
 
@@ -109,7 +109,7 @@ export const LiveKitVoice = ({
                 setConnectionState({ status: 'disconnected', message: 'Disconnected' });
             });
 
-            room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
+            room.on(RoomEvent.TrackSubscribed, (track, _publication, _participant) => {
                 console.log('🎵 Track subscribed:', track.kind);
 
                 if (track.kind === Track.Kind.Audio) {
@@ -126,7 +126,7 @@ export const LiveKitVoice = ({
                 track.detach();
             });
 
-            room.on(RoomEvent.DataReceived, (payload, participant) => {
+            room.on(RoomEvent.DataReceived, (payload, _participant) => {
                 // Handle data messages (transcripts, responses)
                 const decoder = new TextDecoder();
                 const message = JSON.parse(decoder.decode(payload));
@@ -202,10 +202,13 @@ export const LiveKitVoice = ({
         if (!isConnected || !roomRef.current) return;
 
         const interval = setInterval(() => {
-            const localTrack = roomRef.current?.localParticipant.audioTracks.values().next().value;
-            if (localTrack) {
+            const localTrack = roomRef.current?.localParticipant.getTrackPublications().find(
+                (pub) => pub.track?.kind === Track.Kind.Audio
+            );
+            if (localTrack && localTrack.track) {
                 // Get audio level (0-1)
-                const level = localTrack.audioTrack?.getVolume() || 0;
+                const source = localTrack.track.source;
+                const level = source ? 0.5 : 0; // Simplified, actual level requires AudioContext
                 setAudioLevel(level);
             }
         }, 100);
@@ -226,12 +229,12 @@ export const LiveKitVoice = ({
             <div className="flex items-center gap-3">
                 <div
                     className={`w-3 h-3 rounded-full ${connectionState.status === 'connected'
-                            ? 'bg-green-500 animate-pulse'
-                            : connectionState.status === 'connecting'
-                                ? 'bg-yellow-500 animate-pulse'
-                                : connectionState.status === 'error'
-                                    ? 'bg-red-500'
-                                    : 'bg-gray-500'
+                        ? 'bg-green-500 animate-pulse'
+                        : connectionState.status === 'connecting'
+                            ? 'bg-yellow-500 animate-pulse'
+                            : connectionState.status === 'error'
+                                ? 'bg-red-500'
+                                : 'bg-gray-500'
                         }`}
                 />
                 <span className="text-sm text-gray-300">{connectionState.message}</span>
@@ -305,8 +308,8 @@ export const LiveKitVoice = ({
                             whileTap={{ scale: 0.95 }}
                             onClick={toggleMute}
                             className={`flex items-center gap-2 px-6 py-3 rounded-full font-medium transition-colors ${isMuted
-                                    ? 'bg-red-600 hover:bg-red-700'
-                                    : 'bg-blue-600 hover:bg-blue-700'
+                                ? 'bg-red-600 hover:bg-red-700'
+                                : 'bg-blue-600 hover:bg-blue-700'
                                 } text-white`}
                         >
                             {isMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}

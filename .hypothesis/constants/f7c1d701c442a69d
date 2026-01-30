@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\voice\agent_activity.py
+# hypothesis_version: 6.151.4
+
+[0.0, 100, 1000, 'AgentActivity', 'AgentTask_on_enter', 'AgentTask_on_exit', 'SpeechHandle', '_OnEnterData', '_scheduling_task', 'agent_turn', 'agents_activity', 'agents_speech_handle', 'assistant', 'audio', 'auto', 'created_at', 'drain_agent_activity', 'e2e_latency', 'end_of_turn_delay', 'error', 'generate_reply', 'generation_created', 'input_speech_started', 'input_speech_stopped', 'listening', 'llm_node_ttft', 'manual', 'metrics_collected', 'none', 'on_enter', 'on_exit', 'pause_agent_activity', 'preemptive_lead_time', 'realtime_llm', 'say', 'speaking', 'speech_created', 'speech_id', 'start_agent_activity', 'started_speaking_at', 'stopped_speaking_at', 'stt', 'thinking', 'timeout', 'transcription_delay', 'tts_node_ttfb', 'type', 'unknown', 'user', 'user_input', 'vad']

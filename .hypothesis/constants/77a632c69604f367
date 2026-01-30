@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\voice\events.py
+# hypothesis_version: 6.151.4
+
+['Userdata_T', 'after', 'agent_state_changed', 'away', 'close', 'error', 'extra_instructions', 'generate_reply', 'idle', 'initializing', 'job_shutdown', 'listening', 'message', 'metrics_collected', 'say', 'speaking', 'speech_created', 'task_completed', 'thinking', 'type', 'unknown', 'user_initiated', 'user_state_changed']

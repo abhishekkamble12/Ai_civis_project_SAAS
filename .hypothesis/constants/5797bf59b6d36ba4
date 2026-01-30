@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\plugins\deepgram\models.py
+# hypothesis_version: 6.151.4
+
+['base', 'conversationalai', 'da', 'de', 'en', 'en-AU', 'en-GB', 'en-IN', 'en-NZ', 'en-US', 'enhanced-finance', 'enhanced-general', 'enhanced-meeting', 'enhanced-phonecall', 'es', 'es-419', 'es-LATAM', 'finance', 'fr', 'fr-CA', 'hi', 'hi-Latn', 'id', 'it', 'ja', 'ko', 'meeting', 'nl', 'no', 'nova-2-automotive', 'nova-2-drivethru', 'nova-2-finance', 'nova-2-general', 'nova-2-medical', 'nova-2-meeting', 'nova-2-phonecall', 'nova-2-video', 'nova-2-voicemail', 'nova-3', 'nova-3-general', 'nova-3-medical', 'nova-general', 'nova-meeting', 'nova-phonecall', 'phonecall', 'pl', 'pt', 'pt-BR', 'ru', 'sv', 'ta', 'taq', 'th', 'tr', 'uk', 'video', 'voicemail', 'whisper-base', 'whisper-large', 'whisper-medium', 'whisper-small', 'whisper-tiny', 'zh', 'zh-CN', 'zh-TW']

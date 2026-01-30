@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\protocol\webhook.py
+# hypothesis_version: 6.151.4
+
+[b'\x18\x01', 102, 385, 'DESCRIPTOR', '_WEBHOOKEVENT', 'num_dropped', 'webhook']

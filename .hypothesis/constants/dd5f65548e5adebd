@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\api\access_token.py
+# hypothesis_version: 6.151.4
+
+['(?<!^)(?=[A-Z])', 'AccessToken', 'HS256', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET', '_', 'agent', 'attributes', 'egress', 'exp', 'inference', 'ingress', 'iss', 'metadata', 'name', 'nbf', 'roomConfig', 'roomPreset', 'sha256', 'sip', 'standard', 'sub', 'verify_signature', 'video']

@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\plugins\deepgram\tts.py
+# hypothesis_version: 6.151.4
+
+[200, 3600, 24000, 'Authorization', 'ChunkedStream', 'Content-Type', 'DEEPGRAM_API_KEY', 'Deepgram warning: %s', 'Flush', 'Flushed', 'Metadata', 'Speak', 'SynthesizeStream', 'Warning', 'application/json', 'aura-2', 'aura-asteria-en', 'encoding', 'http', 'linear16', 'model', 'sample_rate', 'text', 'type', 'warn_msg', 'ws']

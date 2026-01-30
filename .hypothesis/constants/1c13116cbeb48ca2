@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\rtc\_proto\rpc_pb2.py
+# hypothesis_version: 6.151.4
+
+[b'\xaa\x02\rLiveKit.Proto', 231, 233, 309, 311, 389, 392, 542, 544, 582, 584, 611, 613, 642, 644, 696, 698, 793, 796, 986, 'DESCRIPTOR', '_PERFORMRPCCALLBACK', '_PERFORMRPCREQUEST', '_PERFORMRPCRESPONSE', '_RPCERROR', 'rpc_pb2']

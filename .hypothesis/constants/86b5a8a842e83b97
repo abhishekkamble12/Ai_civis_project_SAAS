@@ -1,0 +1,4 @@
+# file: D:\techsprint\app\voice\enhanced_asr.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.1, 0.5, 0.7, 0.9, 1.0, 3.0, 10.0, 20.0, 50.0, -100, 100, '1', 'ASR session reset', 'DEEPGRAM_API_KEY', 'LANGCHAIN_API_KEY', 'PYTEST_CURRENT_TEST', 'TESTING', 'alternatives', 'asr', 'asr_recognition', 'audio_processed', 'average_confidence', 'confidence', 'confidence_level', 'confidence_threshold', 'config', 'current_confidence', 'en', 'fallback_threshold', 'high', 'language', 'llm', 'low', 'low_confidence_ratio', 'max_confidence', 'medium', 'min_confidence', 'model', 'no_data', 'nova-2-general', 'session_active', 'should_clarify', 'should_process', 'status', 'text', 'timestamp', 'total_results', 'voice']

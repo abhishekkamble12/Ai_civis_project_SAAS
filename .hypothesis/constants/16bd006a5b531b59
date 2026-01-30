@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\llm\llm.py
+# hypothesis_version: 6.151.4
+
+[-1.0, 0.0, 'LLM._main_task', 'LLM._metrics_task', 'TEvent', 'arguments', 'assistant', 'attempt', 'content', 'error', 'function', 'id', 'llm', 'llm_error', 'llm_request', 'llm_request_run', 'metrics_collected', 'name', 'role', 'tool_calls', 'type', 'unknown']

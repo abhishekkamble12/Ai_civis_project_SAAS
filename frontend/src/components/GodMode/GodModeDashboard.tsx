@@ -1,322 +1,217 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ReactFlow, Background, Controls, MiniMap, useNodesState, useEdgesState, addEdge, Handle, Position } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
+import ForceGraph2D from 'react-force-graph-2d';
+import type { ForceGraphMethods, NodeObject, LinkObject } from 'react-force-graph-2d';
 import { useChatStore } from '../../stores/useChatStore';
-import { HeartPulse, Scale, BookOpen, Search, Brain, Zap } from 'lucide-react';
-import { cn } from '../../lib/utils';
+import { Brain, Zap, AlertTriangle } from 'lucide-react';
 
-// Local lightweight types for compatibility with different react-flow builds
-interface RFNode {
-    id: string;
-    type?: string;
-    position: { x: number; y: number };
-    data: any;
-}
-
-interface RFEdge {
-    id: string;
-    source: string;
-    target: string;
-    type?: string;
-    animated?: boolean;
-    markerEnd?: any;
-    style?: any;
-}
-
-// Define Connection type locally for @xyflow/react v12+
-interface Connection {
-    source: string;
-    target: string;
-    sourceHandle?: string | null;
-    targetHandle?: string | null;
-}
-
-const agentConfig = {
-    supervisor: {
-        icon: Brain,
-        color: '#FF9933',
-        bgColor: 'bg-primary-saffron/20',
-        borderColor: 'border-primary-saffron/50',
-        glowColor: 'shadow-primary-saffron/50',
-    },
-    healthcare: {
-        icon: HeartPulse,
-        color: '#14B8A6',
-        bgColor: 'bg-teal-500/20',
-        borderColor: 'border-teal-500/50',
-        glowColor: 'shadow-teal-500/50',
-    },
-    legal: {
-        icon: Scale,
-        color: '#F59E0B',
-        bgColor: 'bg-amber-500/20',
-        borderColor: 'border-amber-500/50',
-        glowColor: 'shadow-amber-500/50',
-    },
-    procedure: {
-        icon: BookOpen,
-        color: '#8B5CF6',
-        bgColor: 'bg-violet-500/20',
-        borderColor: 'border-violet-500/50',
-        glowColor: 'shadow-violet-500/50',
-    },
-    rag_expert: {
-        icon: Search,
-        color: '#06B6D4',
-        bgColor: 'bg-cyan-500/20',
-        borderColor: 'border-cyan-500/50',
-        glowColor: 'shadow-cyan-500/50',
-    },
+// Agent configuration for colors and labels
+const agentConfig: Record<string, { color: string; label: string }> = {
+    supervisor: { color: '#FF9933', label: 'Supervisor' },
+    healthcare: { color: '#14B8A6', label: 'Healthcare' },
+    legal: { color: '#F59E0B', label: 'Legal' },
+    procedure: { color: '#8B5CF6', label: 'Procedure' },
+    rag_expert: { color: '#06B6D4', label: 'RAG Expert' },
 };
 
-const initialNodes: RFNode[] = [
-    {
-        id: 'supervisor',
-        type: 'custom',
-        position: { x: 250, y: 100 },
-        data: { label: 'Supervisor', agentId: 'supervisor', status: 'idle' },
-    },
-    {
-        id: 'healthcare',
-        type: 'custom',
-        position: { x: 50, y: 250 },
-        data: { label: 'Healthcare', agentId: 'healthcare', status: 'idle' },
-    },
-    {
-        id: 'legal',
-        type: 'custom',
-        position: { x: 250, y: 300 },
-        data: { label: 'Legal', agentId: 'legal', status: 'idle' },
-    },
-    {
-        id: 'procedure',
-        type: 'custom',
-        position: { x: 450, y: 300 },
-        data: { label: 'Procedure', agentId: 'procedure', status: 'idle' },
-    },
-    {
-        id: 'rag_expert',
-        type: 'custom',
-        position: { x: 250, y: 400 },
-        data: { label: 'RAG Expert', agentId: 'rag_expert', status: 'idle' },
-    },
+// Base nodes for the core agents
+const baseNodes = [
+    { id: 'supervisor', label: 'Supervisor', isCore: true },
+    { id: 'healthcare', label: 'Healthcare', isCore: true },
+    { id: 'legal', label: 'Legal', isCore: true },
+    { id: 'procedure', label: 'Procedure', isCore: true },
+    { id: 'rag_expert', label: 'RAG Expert', isCore: true },
 ];
 
-const initialEdges: RFEdge[] = [
-    {
-        id: 'supervisor-healthcare',
-        source: 'supervisor',
-        target: 'healthcare',
-        type: 'smoothstep',
-        animated: false,
-        markerEnd: { type: 'arrowclosed' },
-    },
-    {
-        id: 'supervisor-legal',
-        source: 'supervisor',
-        target: 'legal',
-        type: 'smoothstep',
-        animated: false,
-        markerEnd: { type: 'arrowclosed' },
-    },
-    {
-        id: 'supervisor-procedure',
-        source: 'supervisor',
-        target: 'procedure',
-        type: 'smoothstep',
-        animated: false,
-        markerEnd: { type: 'arrowclosed' },
-    },
-    {
-        id: 'supervisor-rag',
-        source: 'supervisor',
-        target: 'rag_expert',
-        type: 'smoothstep',
-        animated: false,
-        markerEnd: { type: 'arrowclosed' },
-    },
+// Base edges connecting supervisor to all agents
+const baseEdges = [
+    { source: 'supervisor', target: 'healthcare' },
+    { source: 'supervisor', target: 'legal' },
+    { source: 'supervisor', target: 'procedure' },
+    { source: 'supervisor', target: 'rag_expert' },
 ];
 
-const CustomNode = ({ data }: { data: any }) => {
-    const { agentActivities } = useChatStore();
-    const activity = agentActivities[data.agentId] || { status: 'idle' };
-    const config = agentConfig[data.agentId as keyof typeof agentConfig] || agentConfig.supervisor;
-    const Icon = config.icon;
+interface GraphNode extends NodeObject {
+    id: string;
+    label: string;
+    isCore?: boolean;
+    status?: 'idle' | 'thinking' | 'active' | 'responding' | 'spawning' | 'complete';
+    color?: string;
+    thought?: string;
+}
 
-    const isActive = activity.status === 'active' || activity.status === 'thinking' || activity.status === 'responding';
-
-    return (
-        <div className="relative group perspective-1000">
-            {/* Thought Bubble - Shows when active/thinking */}
-            <AnimatePresence>
-                {activity.status !== 'idle' && activity.thought && (
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.8, y: 10, rotateX: -10 }}
-                        animate={{ opacity: 1, scale: 1, y: -15, rotateX: 0 }}
-                        exit={{ opacity: 0, scale: 0.8, y: 0 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                        className="absolute -top-20 left-1/2 -translate-x-1/2 w-56 z-50 pointer-events-none"
-                    >
-                        <div className={cn(
-                            "bg-slate-900/90 backdrop-blur-md border text-xs p-3 rounded-xl shadow-2xl relative",
-                            config.borderColor,
-                            "text-white shadow-lg shadow-black/50"
-                        )}>
-                            <p className="line-clamp-2 font-medium leading-relaxed">{activity.thought}</p>
-                            {/* Arrow */}
-                            <div className={cn(
-                                "absolute bottom-[-6px] left-1/2 -translate-x-1/2 w-3 h-3 bg-slate-900/90 border-b border-r rotate-45",
-                                config.borderColor
-                            )} />
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            <motion.div
-                animate={{
-                    scale: isActive ? 1.05 : 1,
-                    y: isActive ? -5 : 0,
-                    boxShadow: isActive
-                        ? [`0 0 20px ${config.color}40`, `0 0 40px ${config.color}60`, `0 0 20px ${config.color}40`]
-                        : '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-                }}
-                transition={{
-                    duration: 2, // Slower breath
-                    repeat: isActive ? Infinity : 0,
-                    ease: "easeInOut",
-                }}
-                className={cn(
-                    'px-5 py-4 rounded-xl border border-white/10 backdrop-blur-md transition-all relative min-w-[160px] z-10 overflow-visible',
-                    isActive ? "bg-slate-900/80" : "bg-slate-900/40",
-                    isActive && config.borderColor
-                )}
-            >
-                {/* Ripple Effect for Active/Thinking State */}
-                {(activity.status === 'active' || activity.status === 'thinking') && (
-                    <>
-                        <motion.div
-                            animate={{ scale: [1, 2], opacity: [0.6, 0] }}
-                            transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
-                            className={cn("absolute inset-0 rounded-xl z-[-1]", config.bgColor, "border", config.borderColor)}
-                        />
-                        <motion.div
-                            animate={{ scale: [1, 2.8], opacity: [0.3, 0] }}
-                            transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut", delay: 0.4 }}
-                            className={cn("absolute inset-0 rounded-xl z-[-2]", config.bgColor)}
-                        />
-                    </>
-                )}
-
-                {/* Input Handle */}
-                <Handle
-                    type="target"
-                    position={Position.Top}
-                    className="!w-3 !h-3 !bg-slate-800 !border-2 !border-slate-500 rounded-full"
-                />
-
-                <div className="flex items-center gap-3">
-                    <div className={cn("p-2 rounded-lg bg-white/5", isActive && config.bgColor)}>
-                        <Icon size={24} style={{ color: config.color, filter: isActive ? `drop-shadow(0 0 8px ${config.color})` : 'none' }} />
-                    </div>
-
-                    <div className="flex flex-col">
-                        <span className={cn("text-sm font-bold transition-colors", isActive ? "text-white" : "text-slate-300")}>{data.label}</span>
-                        {activity.status !== 'idle' && (
-                            <motion.span
-                                initial={{ opacity: 0, x: -5 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                className={cn(
-                                    "text-[10px] font-bold uppercase tracking-wider",
-                                    isActive ? "text-white" : "text-slate-400"
-                                )}
-                                style={{ color: isActive ? config.color : undefined }}
-                            >
-                                {activity.status}
-                            </motion.span>
-                        )}
-                    </div>
-
-                    {isActive && (
-                        <motion.div
-                            animate={{ rotate: 360, scale: [1, 1.2, 1] }}
-                            transition={{
-                                rotate: { duration: 3, repeat: Infinity, ease: 'linear' },
-                                scale: { duration: 1.5, repeat: Infinity }
-                            }}
-                            className="ml-auto"
-                        >
-                            <Zap size={16} style={{ color: config.color, filter: `drop-shadow(0 0 5px ${config.color})` }} />
-                        </motion.div>
-                    )}
-                </div>
-
-                {/* Output Handle */}
-                <Handle
-                    type="source"
-                    position={Position.Bottom}
-                    className="!w-3 !h-3 !bg-slate-800 !border-2 !border-slate-500 rounded-full"
-                />
-            </motion.div>
-        </div>
-    );
-};
-
-const nodeTypes = {
-    custom: CustomNode,
-};
+interface GraphLink extends LinkObject {
+    source: string | GraphNode;
+    target: string | GraphNode;
+}
 
 const GodModeDashboard = () => {
-    const { showGodMode, agentActivities } = useChatStore();
-    const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-    const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+    const { showGodMode, agentActivities, subNodes, subEdges, conflictState } = useChatStore();
+    const graphRef = useRef<ForceGraphMethods<GraphNode, GraphLink>>(undefined);
+    const containerRef = useRef<HTMLDivElement>(null);
 
-    // Update nodes based on agent activities
-    useEffect(() => {
-        setNodes((nds) =>
-            nds.map((node) => {
-                const activity = agentActivities[node.data.agentId as string];
-                return {
-                    ...node,
-                    data: {
-                        ...node.data,
-                        status: activity?.status || 'idle',
-                        thought: activity?.thought, // Pass thought to node for bubble
-                    },
-                };
-            })
-        );
-    }, [agentActivities, setNodes]);
+    // Build nodes combining base + dynamic sub-nodes
+    const graphNodes: GraphNode[] = useMemo(() => {
+        const coreNodes = baseNodes.map((node) => {
+            const activity = agentActivities[node.id];
+            return {
+                ...node,
+                status: activity?.status || 'idle',
+                thought: activity?.thought,
+                color: agentConfig[node.id]?.color || '#666',
+            };
+        });
 
-    // Update edges to animate when agents are active
-    useEffect(() => {
-        setEdges((eds) =>
-            eds.map((edge) => {
-                const sourceActivity = agentActivities[edge.source];
-                const targetActivity = agentActivities[edge.target];
-                const isActive =
-                    sourceActivity?.status === 'active' ||
-                    targetActivity?.status === 'active' ||
-                    targetActivity?.status === 'thinking';
+        const dynamicNodes = subNodes.map((sub) => ({
+            id: sub.id,
+            label: sub.label,
+            isCore: false,
+            status: sub.status,
+            color: sub.color || agentConfig[sub.parentId]?.color || '#888',
+        }));
 
-                return {
-                    ...edge,
-                    animated: isActive,
-                    style: {
-                        ...edge.style,
-                        stroke: isActive ? agentConfig[edge.target as keyof typeof agentConfig]?.color : '#666',
-                        strokeWidth: isActive ? 3 : 1,
-                    },
-                };
-            })
-        );
-    }, [agentActivities, setEdges]);
+        return [...coreNodes, ...dynamicNodes];
+    }, [agentActivities, subNodes]);
 
-    const onConnect = useCallback(
-        (params: Connection) => setEdges((eds) => addEdge(params as any, eds)),
-        [setEdges]
+    // Build links combining base + dynamic sub-edges
+    const graphLinks: GraphLink[] = useMemo(() => {
+        const coreLinks = baseEdges.map((edge) => ({ ...edge }));
+        const dynamicLinks = subEdges.map((edge) => ({ source: edge.source, target: edge.target }));
+        return [...coreLinks, ...dynamicLinks];
+    }, [subEdges]);
+
+    // Canvas node paint function
+    const paintNode = useCallback(
+        (node: GraphNode, ctx: CanvasRenderingContext2D, globalScale: number) => {
+            const label = node.label || '';
+            const isActive = node.status === 'active' || node.status === 'thinking' || node.status === 'responding';
+            const isSpawning = node.status === 'spawning';
+            const isConflicting = conflictState.isConflicting && conflictState.agents.includes(node.id);
+            const nodeColor = node.color || '#666';
+            const radius = node.isCore ? 18 : 12;
+            
+            // If node coordinates are not numbers yet (simulation not initialized) skip drawing
+            if (!Number.isFinite(node.x as number) || !Number.isFinite(node.y as number)) {
+                return;
+            }
+
+            // Glow effect for active/conflicting nodes
+            if (isActive || isConflicting) {
+                ctx.beginPath();
+                const glowRadius = radius + 8;
+                const gradient = ctx.createRadialGradient(
+                    node.x!, node.y!, radius,
+                    node.x!, node.y!, glowRadius
+                );
+                gradient.addColorStop(0, isConflicting ? 'rgba(239, 68, 68, 0.6)' : `${nodeColor}66`);
+                gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.arc(node.x!, node.y!, glowRadius, 0, 2 * Math.PI);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+            }
+
+            // Pulsing ring for thinking/spawning
+            if (node.status === 'thinking' || isSpawning) {
+                const time = Date.now() / 500;
+                const pulseScale = 1 + 0.3 * Math.sin(time);
+                ctx.beginPath();
+                ctx.arc(node.x!, node.y!, radius * pulseScale + 5, 0, 2 * Math.PI);
+                ctx.strokeStyle = `${nodeColor}88`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // Main node circle
+            ctx.beginPath();
+            ctx.arc(node.x!, node.y!, radius, 0, 2 * Math.PI);
+            const fillGradient = ctx.createRadialGradient(
+                node.x! - radius / 3, node.y! - radius / 3, 0,
+                node.x!, node.y!, radius
+            );
+            fillGradient.addColorStop(0, nodeColor);
+            fillGradient.addColorStop(1, isConflicting ? '#EF4444' : `${nodeColor}CC`);
+            ctx.fillStyle = fillGradient;
+            ctx.fill();
+
+            // Border
+            ctx.strokeStyle = isActive ? '#FFF' : isConflicting ? '#EF4444' : '#333';
+            ctx.lineWidth = isActive || isConflicting ? 2 : 1;
+            ctx.stroke();
+
+            // Label
+            const fontSize = node.isCore ? 10 / globalScale : 8 / globalScale;
+            ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#FFF';
+            ctx.fillText(label.substring(0, 12), node.x!, node.y! + radius + 10);
+
+            // Status indicator
+            if (isActive) {
+                ctx.font = `${6 / globalScale}px Inter, sans-serif`;
+                ctx.fillStyle = nodeColor;
+                ctx.fillText('● ACTIVE', node.x!, node.y! + radius + 18);
+            }
+        },
+        [conflictState]
     );
+
+    // Link paint with particles
+    const paintLink = useCallback(
+        (link: GraphLink, ctx: CanvasRenderingContext2D) => {
+            const sourceNode = link.source as GraphNode;
+            const targetNode = link.target as GraphNode;
+
+            if (!sourceNode.x || !targetNode.x) return;
+
+            const isActive =
+                agentActivities[sourceNode.id]?.status === 'active' ||
+                agentActivities[targetNode.id]?.status === 'active';
+
+            const isConflictLink =
+                conflictState.isConflicting &&
+                conflictState.agents.includes(sourceNode.id) &&
+                conflictState.agents.includes(targetNode.id);
+
+            ctx.beginPath();
+            ctx.moveTo(sourceNode.x!, sourceNode.y!);
+            ctx.lineTo(targetNode.x!, targetNode.y!);
+            ctx.strokeStyle = isConflictLink ? '#EF4444' : isActive ? agentConfig[targetNode.id]?.color || '#666' : '#333';
+            ctx.lineWidth = isActive || isConflictLink ? 2 : 0.5;
+            ctx.stroke();
+
+            // Animated particle on active links
+            if (isActive) {
+                const time = (Date.now() % 2000) / 2000;
+                const px = sourceNode.x! + (targetNode.x! - sourceNode.x!) * time;
+                const py = sourceNode.y! + (targetNode.y! - sourceNode.y!) * time;
+                ctx.beginPath();
+                ctx.arc(px, py, 3, 0, 2 * Math.PI);
+                ctx.fillStyle = agentConfig[targetNode.id]?.color || '#FFF';
+                ctx.fill();
+            }
+
+            // Lightning bolt for conflict
+            if (isConflictLink) {
+                const midX = (sourceNode.x! + targetNode.x!) / 2;
+                const midY = (sourceNode.y! + targetNode.y!) / 2;
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillStyle = '#EF4444';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚡', midX, midY);
+            }
+        },
+        [agentActivities, conflictState]
+    );
+
+    // Re-center on mount
+    useEffect(() => {
+        if (graphRef.current) {
+            setTimeout(() => {
+                graphRef.current?.zoomToFit(400, 50);
+            }, 500);
+        }
+    }, [showGodMode]);
 
     if (!showGodMode) return null;
 
@@ -327,66 +222,79 @@ const GodModeDashboard = () => {
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: '100%', opacity: 0 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                className="h-full w-full glass-premium border-l border-white/10"
+                className="h-full w-full glass-premium border-l border-white/10 flex flex-col"
             >
-                <div className="h-full flex flex-col">
-                    {/* Header */}
-                    <div className="p-4 border-b border-white/10">
-                        <div className="flex items-center gap-2 mb-2">
-                            <Brain className="text-primary-saffron" size={20} />
-                            <h3 className="text-lg font-bold text-white">God Mode</h3>
-                        </div>
-                        <p className="text-xs text-slate-400">Real-time agent deliberation</p>
+                {/* Header */}
+                <div className="p-4 border-b border-white/10">
+                    <div className="flex items-center gap-2 mb-1">
+                        <Brain className="text-primary-saffron" size={20} />
+                        <h3 className="text-lg font-bold text-white">Neural Weave</h3>
+                        {conflictState.isConflicting && (
+                            <motion.div
+                                animate={{ scale: [1, 1.2, 1] }}
+                                transition={{ duration: 0.5, repeat: Infinity }}
+                                className="ml-auto flex items-center gap-1.5 text-red-400 text-xs font-bold"
+                            >
+                                <AlertTriangle size={14} />
+                                CONFLICT
+                            </motion.div>
+                        )}
                     </div>
+                    <p className="text-xs text-slate-400">Real-time agent reasoning visualization</p>
+                </div>
 
-                    {/* React Flow Graph */}
-                    <div className="flex-1 relative">
-                        <ReactFlow
-                            nodes={nodes}
-                            edges={edges}
-                            onNodesChange={onNodesChange}
-                            onEdgesChange={onEdgesChange}
-                            onConnect={onConnect}
-                            nodeTypes={nodeTypes}
-                            fitView
-                            className="bg-slate-950/50"
-                        >
-                            <Background color="#333" gap={16} />
-                            <Controls className="bg-slate-800/50 border-white/10" />
-                            <MiniMap
-                                className="bg-slate-800/50 border-white/10"
-                                nodeColor={(node) => {
-                                    const agentId = node.data?.agentId as string;
-                                    const activity = agentActivities[agentId];
-                                    if (activity?.status === 'active') return agentConfig[agentId as keyof typeof agentConfig]?.color || '#666';
-                                    return '#666';
-                                }}
-                            />
-                        </ReactFlow>
-                    </div>
+                {/* Force Graph */}
+                <div ref={containerRef} className="flex-1 relative bg-slate-950/80">
+                    <ForceGraph2D
+                        ref={graphRef}
+                        graphData={{ nodes: graphNodes, links: graphLinks }}
+                        nodeCanvasObject={paintNode}
+                        linkCanvasObject={paintLink}
+                        nodeRelSize={6}
+                        linkDirectionalArrowLength={4}
+                        linkDirectionalArrowRelPos={1}
+                        cooldownTicks={100}
+                        d3AlphaDecay={0.02}
+                        d3VelocityDecay={0.3}
+                        enableNodeDrag={true}
+                        enableZoomInteraction={true}
+                        backgroundColor="transparent"
+                    />
 
-                    {/* Activity Log */}
-                    <div className="p-4 border-t border-white/10 max-h-32 overflow-y-auto">
-                        <h4 className="text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider">Activity Log</h4>
-                        <div className="space-y-1">
-                            {Object.values(agentActivities)
-                                .filter((a) => a.status !== 'idle')
-                                .slice(-5)
-                                .map((activity, idx) => (
-                                    <motion.div
-                                        key={activity.agentId + idx}
-                                        initial={{ opacity: 0, x: -10 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        className="text-xs text-slate-300 flex items-center gap-2"
-                                    >
-                                        <span className="text-slate-500">{activity.agentName}:</span>
-                                        <span className="text-slate-400">{activity.status}</span>
-                                        {activity.thought && (
-                                            <span className="text-slate-500 italic">- {activity.thought}</span>
-                                        )}
-                                    </motion.div>
-                                ))}
-                        </div>
+                    {/* Scanline Overlay */}
+                    <div className="absolute inset-0 pointer-events-none scanline-overlay opacity-10" />
+                </div>
+
+                {/* Activity Log */}
+                <div className="p-3 border-t border-white/10 max-h-28 overflow-y-auto custom-scrollbar bg-slate-950/50">
+                    <h4 className="text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider flex items-center gap-1.5">
+                        <Zap size={12} /> Activity Stream
+                    </h4>
+                    <div className="space-y-1">
+                        {Object.values(agentActivities)
+                            .filter((a) => a.status !== 'idle')
+                            .slice(-5)
+                            .map((activity) => (
+                                <motion.div
+                                    key={activity.agentId + activity.lastActivity}
+                                    initial={{ opacity: 0, x: -10 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    className="text-xs text-slate-300 flex items-center gap-2"
+                                >
+                                    <span
+                                        className="w-2 h-2 rounded-full animate-pulse"
+                                        style={{ backgroundColor: agentConfig[activity.agentId]?.color }}
+                                    />
+                                    <span className="font-medium" style={{ color: agentConfig[activity.agentId]?.color }}>
+                                        {activity.agentName}
+                                    </span>
+                                    <span className="text-slate-500">→</span>
+                                    <span className="text-slate-400 truncate">{activity.thought || activity.status}</span>
+                                </motion.div>
+                            ))}
+                        {Object.values(agentActivities).filter((a) => a.status !== 'idle').length === 0 && (
+                            <p className="text-xs text-slate-600 italic">Agents idle. Waiting for input...</p>
+                        )}
                     </div>
                 </div>
             </motion.div>

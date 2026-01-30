@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\api\room_service.py
+# hypothesis_version: 6.151.4
+
+['CreateRoom', 'DeleteRoom', 'ForwardParticipant', 'GetParticipant', 'ListParticipants', 'ListRooms', 'MoveParticipant', 'MutePublishedTrack', 'RemoveParticipant', 'RoomService', 'SendData', 'UpdateParticipant', 'UpdateRoomMetadata', 'UpdateSubscriptions']

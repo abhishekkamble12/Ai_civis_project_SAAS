@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\_exceptions.py
+# hypothesis_version: 6.151.4
+
+[400, 500, 'Connection error.', 'Request timed out.']

@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\voice\generation.py
+# hypothesis_version: 6.151.4
+
+[0.0, 'arguments', 'call_id', 'created_at', 'execute_tools_task', 'executing mock tool', 'executing tool', 'function', 'function_tool', 'functions', 'item_', 'llm_node', 'message', 'none', 'output', 'playback_started', 'speech_id', 'system', 'tts_node', 'type', '{}']

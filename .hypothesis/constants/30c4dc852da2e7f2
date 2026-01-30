@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\llm\_provider_format\aws.py
+# hypothesis_version: 6.151.4
+
+['(empty)', 'assistant', 'bytes', 'content', 'description', 'format', 'function_call', 'function_call_output', 'image', 'input', 'inputSchema', 'jpeg', 'json', 'message', 'name', 'parameters', 'role', 'serialized_image', 'source', 'status', 'success', 'system', 'text', 'toolResult', 'toolSpec', 'toolUse', 'toolUseId', 'user', '{}']

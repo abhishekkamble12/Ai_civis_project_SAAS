@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\metrics\utils.py
+# hypothesis_version: 6.151.4
+
+['EOU metrics', 'LLM metrics', 'STT metrics', 'TTS metrics', 'audio_duration', 'cached_input_tokens', 'completion_tokens', 'input_audio_tokens', 'input_image_tokens', 'input_text_tokens', 'input_tokens', 'model_name', 'model_provider', 'output_audio_tokens', 'output_image_tokens', 'output_text_tokens', 'output_tokens', 'prompt_cached_tokens', 'prompt_tokens', 'tokens_per_second', 'total_tokens', 'transcription_delay', 'ttfb', 'ttft', 'unknown']

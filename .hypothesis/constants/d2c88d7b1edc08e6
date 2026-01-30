@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\tts\tts.py
+# hypothesis_version: 6.151.4
+
+[b'\x00\x00', -1.0, 0.0, 0.02, 100, 200, 1000, '%Y-%m-%d_%H-%M-%S', 'LK_DUMP_TTS', 'TEvent', 'TTS._main_task', 'TTS._metrics_task', 'TTS._synthesize_task', 'attempt', 'audio/pcm', 'audio/raw', 'error', 'metrics_collected', 'streamed', 'tts', 'tts_error', 'tts_request', 'tts_request_run', 'unknown', 'wb']

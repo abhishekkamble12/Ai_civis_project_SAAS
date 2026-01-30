@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\api\twirp_client.py
+# hypothesis_version: 6.151.4
+
+[200, ')', '/', 'Content-Type', 'T', 'aborted', 'already_exists', 'application/protobuf', 'bad_route', 'canceled', 'code', 'dataloss', 'deadline_exceeded', 'failed_precondition', 'http', 'internal', 'invalid_argument', 'malformed', 'meta', 'msg', 'not_found', 'out_of_range', 'permission_denied', 'resource_exhausted', 'twirp', 'unauthenticated', 'unavailable', 'unimplemented', 'unknown', 'ws']

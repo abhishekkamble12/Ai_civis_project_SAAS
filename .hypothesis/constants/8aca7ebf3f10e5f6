@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\llm\_provider_format\openai.py
+# hypothesis_version: 6.151.4
+
+['arguments', 'assistant', 'call_id', 'content', 'detail', 'extra_content', 'function', 'function_call', 'function_call_output', 'google', 'id', 'image_url', 'message', 'name', 'output', 'role', 'text', 'tool', 'tool_call_id', 'tool_calls', 'type', 'url', 'utf-8']

@@ -11,7 +11,7 @@ export interface Message {
 }
 
 export interface DynamicComponent {
-    type: 'form' | 'flowchart' | 'card' | 'action_plan';
+    type: 'form' | 'flowchart' | 'card' | 'action_plan' | 'risk_meter';
     data: any;
 }
 
@@ -29,6 +29,27 @@ export interface AgentActivity {
     thought?: string;
 }
 
+// Neural Weave Types
+export interface SubNode {
+    id: string;
+    label: string;
+    parentId: string;
+    status: 'spawning' | 'active' | 'complete';
+    color?: string;
+}
+
+export interface SubEdge {
+    source: string;
+    target: string;
+}
+
+// War Room Conflict State
+export interface ConflictState {
+    isConflicting: boolean;
+    agents: string[];
+    resolution: string | null;
+}
+
 interface ChatState {
     userId: string;
     activeSessionId: string | null;
@@ -44,6 +65,11 @@ interface ChatState {
     agentActivities: Record<string, AgentActivity>;
     currentStreamingMessage: string | null;
     currentTranscript: string;
+    // Neural Weave State
+    subNodes: SubNode[];
+    subEdges: SubEdge[];
+    // War Room State
+    conflictState: ConflictState;
 
     // Actions
     setUserId: (id: string) => void;
@@ -61,6 +87,13 @@ interface ChatState {
     toggleGodMode: () => void;
     updateAgentActivity: (agentId: string, activity: Partial<AgentActivity>) => void;
     setStreamingMessage: (content: string | null) => void;
+    // Neural Weave Actions
+    addSubNode: (parentId: string, label: string, color?: string) => void;
+    updateSubNodeStatus: (nodeId: string, status: SubNode['status']) => void;
+    clearSubNodes: () => void;
+    // War Room Actions
+    setConflict: (agents: string[], resolution?: string) => void;
+    clearConflict: () => void;
 }
 
 export const useChatStore = create<ChatState>()(
@@ -86,6 +119,11 @@ export const useChatStore = create<ChatState>()(
                 rag_expert: { agentId: 'rag_expert', agentName: 'RAG Expert', status: 'idle', lastActivity: Date.now() },
             },
             currentStreamingMessage: null,
+            // Neural Weave Initial State
+            subNodes: [],
+            subEdges: [],
+            // War Room Initial State
+            conflictState: { isConflicting: false, agents: [], resolution: null },
 
             setUserId: (id) => set({ userId: id }),
 
@@ -146,6 +184,39 @@ export const useChatStore = create<ChatState>()(
                 })),
 
             setStreamingMessage: (content) => set({ currentStreamingMessage: content }),
+
+            // Neural Weave Actions
+            addSubNode: (parentId, label, color) => {
+                const id = `sub-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+                set((state) => ({
+                    subNodes: [...state.subNodes, { id, label, parentId, status: 'spawning', color }],
+                    subEdges: [...state.subEdges, { source: parentId, target: id }],
+                }));
+                // Auto-transition to 'active' after spawn animation
+                setTimeout(() => {
+                    set((state) => ({
+                        subNodes: state.subNodes.map((n) =>
+                            n.id === id ? { ...n, status: 'active' } : n
+                        ),
+                    }));
+                }, 500);
+            },
+
+            updateSubNodeStatus: (nodeId, status) =>
+                set((state) => ({
+                    subNodes: state.subNodes.map((n) =>
+                        n.id === nodeId ? { ...n, status } : n
+                    ),
+                })),
+
+            clearSubNodes: () => set({ subNodes: [], subEdges: [] }),
+
+            // War Room Actions
+            setConflict: (agents, resolution) =>
+                set({ conflictState: { isConflicting: true, agents, resolution: resolution || null } }),
+
+            clearConflict: () =>
+                set({ conflictState: { isConflicting: false, agents: [], resolution: null } }),
         }),
         {
             name: 'techsprint-chat-storage',

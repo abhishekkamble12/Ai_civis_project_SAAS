@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\voice\avatar\_datastream_io.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.1, 2.0, 100, 1000, 'AUDIO_', 'DataStreamIO', 'caller_identity', 'clear_buffer', 'expected_identities', 'expected_identity', 'identity', 'kind', 'lk.audio_stream', 'lk.clear_buffer', 'lk.playback_finished', 'num_channels', 'ok', 'reject', 'sample_rate']

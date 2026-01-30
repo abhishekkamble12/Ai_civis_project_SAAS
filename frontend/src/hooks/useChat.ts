@@ -62,7 +62,8 @@ export const useChat = () => {
             await streamChatMessage(request, {
                 onChunk: (chunk: string) => {
                     // Update streaming message by appending chunk
-                    setStreamingMessage((currentStreamingMessage || '') + chunk);
+                    const currentMsg = useChatStore.getState().currentStreamingMessage;
+                    setStreamingMessage((currentMsg || '') + chunk);
                 },
                 onAgentUpdate: (agentId: string, status: string, thought?: string) => {
                     // Update agent activity in real-time

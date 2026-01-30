@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\rtc\room.py
+# hypothesis_version: 6.151.4
+
+[1000.0, 1000, 'byte_header', 'connected', 'content_header', 'data_packet_received', 'data_received', 'disconnected', 'e2ee_state_changed', 'eos', 'message', 'moved', 'participants_updated', 'reconnected', 'reconnecting', 'room_sid_changed', 'room_updated', 'sip_dtmf', 'sip_dtmf_received', 'text_header', 'token_refreshed', 'track_muted', 'track_published', 'track_subscribed', 'track_unmuted', 'track_unpublished', 'track_unsubscribed', 'unknown', 'user', 'value']

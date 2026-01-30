@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\llm\utils.py
+# hypothesis_version: 6.151.4
+
+[',', ':', ';', '</think>', '<think>', 'Args', 'ResponseFormatT', '_', '__annotations__', '__pydantic_config__', 'asdict', 'attributes', 'data:', 'default', 'description', 'function', 'image/gif', 'image/jpeg', 'image/png', 'image/webp', 'json_object', 'json_schema', 'message', 'name', 'parameters', 'raw_arguments', 'scale_aspect_fit', 'schema', 'serialized_image', 'strict', 'text', 'type']

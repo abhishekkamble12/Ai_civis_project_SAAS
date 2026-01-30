@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\llm\realtime.py
+# hypothesis_version: 6.151.4
+
+['TEvent', 'audio', 'error', 'generation_created', 'input_speech_started', 'input_speech_stopped', 'metrics_collected', 'realtime_model_error', 'session_reconnected', 'text', 'unknown']

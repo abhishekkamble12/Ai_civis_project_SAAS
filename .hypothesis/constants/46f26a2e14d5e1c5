@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\voice\audio_recognition.py
+# hypothesis_version: 6.151.4
+
+[b'\x00\x00', 0.0, 0.2, 0.5, 2.0, 1000000000, 'eou_detection', 'interim_transcript', 'language', 'manual', 'realtime_llm', 'stt', 'transcript_delay', 'transcript_timeout', 'unknown', 'user', 'user_transcript', 'user_turn', 'vad']

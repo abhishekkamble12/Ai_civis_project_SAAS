@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\cli\log.py
+# hypothesis_version: 6.151.4
+
+['\x1b[', '%\\((.+?)\\)', ';', 'CRITICAL', 'DEBUG', 'DEV', 'ERROR', 'INFO', 'WARNING', '\\$\\{(.+?)\\}', '\\{(.+?)\\}', '_', 'aiobotocore', 'aiohttp.access', 'anthropic', 'args', 'asctime', 'botocore', 'created', 'esc_blue', 'esc_bold_red', 'esc_cyan', 'esc_gray', 'esc_green', 'esc_levelcolor', 'esc_purple', 'esc_red', 'esc_reset', 'esc_yellow', 'exc_info', 'exc_text', 'extra', 'filename', 'funcName', 'httpcore', 'httpx', 'level', 'levelname', 'levelno', 'lineno', 'livekit', 'm', 'mcp.client', 'message', 'module', 'msecs', 'msg', 'name', 'openai', 'pathname', 'plugin_registered', 'process', 'processName', 'relativeCreated', 'stack_info', 'startswith', 'taskName', 'thread', 'threadName', 'timestamp', 'watchfiles', 'websockets.client']

@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\inference\tts.py
+# hypothesis_version: 6.151.4
+
+[300, 429, 24000, ':', 'Authorization', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET', 'audio', 'audio/pcm', 'auto', 'cartesia', 'cartesia/sonic', 'cartesia/sonic-2', 'cartesia/sonic-turbo', 'connection', 'done', 'elevenlabs', 'encoding', 'error', 'extra', 'extra_kwargs', 'fallback', 'fast', 'generation_config', 'http', 'http://', 'https://', 'input_transcript', 'inworld', 'language', 'livekit', 'model', 'models', 'normal', 'off', 'on', 'output_audio', 'pcm_s16le', 'retries', 'rime', 'rime/arcana', 'rime/mist', 'rime/mistv2', 'sample_rate', 'session.create', 'session.created', 'session.flush', 'session_id', 'slow', 'timeout', 'transcript', 'type', 'voice', 'ws']

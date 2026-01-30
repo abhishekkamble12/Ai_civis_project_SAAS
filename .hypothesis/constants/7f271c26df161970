@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\voice\recorder_io\recorder_io.py
+# hypothesis_version: 6.151.4
+
+[b'\x00\x00', 0.0, 1.0, 1.5, 2.5, 32768.0, 48000, 'RecorderIO', 'finish_time', 'fltp', 'input_started_time', 'interrupted', 'ogg', 'opus', 'playback_position', 'stereo', 'w']

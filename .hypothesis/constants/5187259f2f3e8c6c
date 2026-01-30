@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\opentelemetry\exporter\otlp\proto\http\__init__.py
+# hypothesis_version: 6.151.4
+
+['Content-Type', 'User-Agent', 'deflate', 'gzip', 'none']

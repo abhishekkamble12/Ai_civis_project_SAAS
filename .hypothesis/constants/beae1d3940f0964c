@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\voice\agent_session.py
+# hypothesis_version: 6.151.4
+
+[0.0, 0.3, 0.5, 1.0, 2.0, 3.0, 15.0, 1000000000, ' -> ', '(none)', 'Run_T', 'Userdata_T', '_forward_audio_task', '_forward_video_task', '_ivr_activity_start', '_job_ctx_connect', 'agent_session', 'agent_speaking', 'agent_state_changed', 'audio.ogg', 'audio_output', 'away', 'close', 'error', 'filter_emoji', 'filter_markdown', 'initializing', 'listening', 'llm_error', 'pause', 'reason', 'resume', 'session closed', 'speaking', 'start', 'tts_error', 'user', 'user_speaking', 'user_state_changed']

@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\rtc\_proto\ffi_pb2.py
+# hypothesis_version: 6.151.4
+
+[b'\xaa\x02\rLiveKit.Proto', 159, 4997, 5000, 9837, 9840, 12533, 12535, 12566, 12568, 12603, 12605, 12640, 12643, 12776, 12778, 12831, 12833, 12857, 12859, 12942, 'DESCRIPTOR', '_DISPOSECALLBACK', '_DISPOSEREQUEST', '_DISPOSERESPONSE', '_FFIEVENT', '_FFIREQUEST', '_FFIRESPONSE', '_LOGBATCH', '_LOGLEVEL', '_LOGRECORD', '_PANIC', 'ffi_pb2']

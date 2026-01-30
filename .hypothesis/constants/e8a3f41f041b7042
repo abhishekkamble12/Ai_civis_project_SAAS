@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\ipc\supervised_proc.py
+# hypothesis_version: 6.151.4
+
+[0.5, 1000, 1024, '0', 'LK_DUMP_STACK_TRACES', 'SIGUSR1', 'delay', 'elapsed_time', 'false', 'initializing process', 'killing process', 'memory_limit_mb', 'memory_usage_mb', 'memory_warn_mb', 'no', 'pid', 'proc_join_thread', 'process exiting', 'process initialized', 'process is closed', 'process not started', 'pthread_sigmask', 'reason', 'win32']

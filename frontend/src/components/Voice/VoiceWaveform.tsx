@@ -21,10 +21,10 @@ const VoiceWaveform = ({
     height = 32
 }: VoiceWaveformProps) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const animationRef = useRef<number>();
+    const animationRef = useRef<number>(undefined);
     const audioContextRef = useRef<AudioContext | null>(null);
     const analyzerRef = useRef<AnalyserNode | null>(null);
-    const dataArrayRef = useRef<Uint8Array | null>(null);
+    const dataArrayRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
 
     // Initialize audio context for recording

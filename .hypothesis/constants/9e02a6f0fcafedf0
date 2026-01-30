@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\protocol\agent_pb\agent_session.py
+# hypothesis_version: 6.151.4
+
+[b'8\x01', b'Z)github.com/livekit/protocol/livekit/agent', 537, 540, 869, 909, 911, 955, 981, 983, 1107, 1110, 1255, 1258, 1398, 1401, 1469, 1709, 1711, 1773, 'DESCRIPTOR', '_AGENTHANDOFF', '_CHATCONTEXT', '_CHATMESSAGE', '_CHATROLE', '_FUNCTIONCALL', '_FUNCTIONCALLOUTPUT', '_METRICSREPORT']

@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\ipc\proc_client.py
+# hypothesis_version: 6.151.4
+
+[0.1, 1024, '.stacktrace', '0', '=', 'ASYNCIO TASKS', 'Coroutine frame:', 'Exception traceback:', 'LK_DUMP_DIR', 'LK_DUMP_STACK_TRACES', 'MEMORY USAGE', 'Stack trace:', 'cr_frame', 'false', 'health_check', 'ipc_read', 'main_task_entrypoint', 'no', 'proc_client_main', 'w']

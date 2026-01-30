@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\telemetry\trace_types.py
+# hypothesis_version: 6.151.4
+
+['exception.message', 'exception.stacktrace', 'exception.type', 'gen_ai.choice', 'gen_ai.request.model', 'gen_ai.tool.message', 'gen_ai.user.message', 'lk.agent_label', 'lk.agent_name', 'lk.chat_ctx', 'lk.end_of_turn_delay', 'lk.end_time', 'lk.eou.language', 'lk.eou.probability', 'lk.function_tool.id', 'lk.function_tools', 'lk.generation_id', 'lk.input_text', 'lk.instructions', 'lk.interrupted', 'lk.job_id', 'lk.llm_metrics', 'lk.participant_id', 'lk.participant_kind', 'lk.provider_tools', 'lk.response.text', 'lk.retry_count', 'lk.room_name', 'lk.session_options', 'lk.speech_id', 'lk.start_time', 'lk.tool_sets', 'lk.tts.label', 'lk.tts.streaming', 'lk.tts_metrics', 'lk.user_input', 'lk.user_transcript']

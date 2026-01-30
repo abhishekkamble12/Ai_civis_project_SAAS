@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\voice\background_audio.py
+# hypothesis_version: 6.151.4
+
+[0.0, 1.0, -32768, 200, 400, 4800, 32767, 48000, 'agent_state_changed', 'background_audio', 'city-ambience.ogg', 'crowded-room.ogg', 'forest-ambience.ogg', 'hold_music.ogg', 'keyboard-typing.ogg', 'keyboard-typing2.ogg', 'office-ambience.ogg', 'reconnected', 'thinking']

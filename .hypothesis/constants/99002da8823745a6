@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\llm\_provider_format\google.py
+# hypothesis_version: 6.151.4
+
+['.', 'BLOCKING', 'NON_BLOCKING', 'UNSPECIFIED', 'args', 'assistant', 'behavior', 'data', 'description', 'error', 'file_data', 'file_uri', 'function_call', 'function_call_output', 'function_response', 'id', 'image/jpeg', 'inline_data', 'message', 'mime_type', 'model', 'name', 'output', 'parameters', 'parts', 'response', 'role', 'serialized_image', 'system', 'text', 'thought_signature', 'tool', 'user', '{}']

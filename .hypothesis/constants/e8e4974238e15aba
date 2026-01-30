@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\ipc\job_proc_lazy_main.py
+# hypothesis_version: 6.151.4
+
+[0.25, 'SIGUSR1', 'disconnected', 'inference_job_', 'job_entrypoint', 'job_ipc_read', 'job_proc', 'job_task', 'job_user_entrypoint', 'reason', 'resp', 'room disconnected', 'stack for `%s`:\n%s', 'thread_id', 'thread_name', 'user_initiated']

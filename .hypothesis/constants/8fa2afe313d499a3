@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\utils\codecs\decoder.py
+# hypothesis_version: 6.151.4
+
+[b'RIFF', b'WAVE', b'data', b'fmt ', 256, 1024, 48000, '0', '32', '<4sI', '<HHIIHH', 'AudioDecoder', 'aac', 'analyzeduration', 'audio/aac', 'audio/flac', 'audio/mp3', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/opus', 'audio/wav', 'audio/wave', 'audio/webm', 'audio/x-aac', 'audio/x-flac', 'audio/x-mpeg', 'audio/x-wav', 'avioflags', 'direct', 'error decoding audio', 'error decoding wav', 'fflags', 'flac', 'flags', 'low_delay', 'max_delay', 'mono', 'mp3', 'mp4', 'ogg', 'probesize', 'r', 'reorder_queue_size', 's16', 'stereo', 'wav', 'webm']

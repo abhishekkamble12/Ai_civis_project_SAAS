@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\llm\__init__.py
+# hypothesis_version: 6.151.4
+
+['AgentHandoff', 'AudioContent', 'ChatChunk', 'ChatContent', 'ChatContext', 'ChatItem', 'ChatMessage', 'ChatRole', 'ChoiceDelta', 'CompletionUsage', 'FallbackAdapter', 'FunctionCall', 'FunctionCallOutput', 'FunctionTool', 'FunctionToolCall', 'ImageContent', 'LLM', 'LLMError', 'LLMStream', 'MessageGeneration', 'MetricsReport', 'ProviderTool', 'RawFunctionTool', 'RealtimeCapabilities', 'RealtimeError', 'RealtimeModel', 'RealtimeModelError', 'RealtimeSession', 'StopResponse', 'Tool', 'ToolChoice', 'ToolContext', 'ToolError', 'Toolset', 'find_function_tools', 'function_tool', 'is_function_tool', 'is_raw_function_tool', 'remote_chat_context', 'utils']

@@ -22,6 +22,8 @@ import { useChatStore } from '../../stores/useChatStore';
 import DynamicForm from '../Dynamic/DynamicForm';
 import DynamicFlowchart from '../Dynamic/DynamicFlowchart';
 import DynamicCard from '../Dynamic/DynamicCard';
+import RiskMeter from '../Dynamic/RiskMeter';
+import ActionPlanCard from '../Dynamic/ActionPlanCard';
 
 interface ChatBubbleProps {
     message: Message;
@@ -88,8 +90,11 @@ const ChatBubble = ({ message }: ChatBubbleProps) => {
                         case 'flowchart':
                             return <DynamicFlowchart key={idx} data={component.data} />;
                         case 'card':
-                        case 'action_plan':
                             return <DynamicCard key={idx} data={component.data} />;
+                        case 'risk_meter':
+                            return <RiskMeter key={idx} data={component.data} />;
+                        case 'action_plan':
+                            return <ActionPlanCard key={idx} data={component.data} />;
                         default:
                             return null;
                     }

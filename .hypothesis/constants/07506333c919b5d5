@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\inference\stt.py
+# hypothesis_version: 6.151.4
+
+[0.0, 1.0, 429, 16000, ':', 'Authorization', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET', 'assemblyai', 'audio', 'auto', 'cartesia', 'cartesia/ink-whisper', 'confidence', 'connection', 'de', 'deepgram', 'deepgram/nova-2', 'deepgram/nova-3', 'duration', 'en', 'encoding', 'end', 'error', 'es', 'extra', 'extra_kwargs', 'fallback', 'final_transcript', 'fr', 'hi', 'http', 'http://', 'https://', 'input_audio', 'interim_transcript', 'ja', 'language', 'livekit', 'model', 'models', 'multi', 'pcm_s16le', 'pt', 'request_id', 'retries', 'sample_rate', 'session.closed', 'session.create', 'session.created', 'session.finalize', 'session.finalized', 'settings', 'start', 'stt_request_', 'timeout', 'transcript', 'type', 'unknown', 'utf-8', 'word', 'words', 'ws', 'zh']

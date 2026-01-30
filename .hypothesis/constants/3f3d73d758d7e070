@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\utils\images\image.py
+# hypothesis_version: 6.151.4
+
+['Image', 'Image.Image', 'JPEG', 'PIL.Image', 'PNG', 'RGB', 'RGBA', 'ResizeOptions', 'center_aspect_cover', 'center_aspect_fit', 'quality', 'scale_aspect_cover', 'scale_aspect_fit', 'skew']

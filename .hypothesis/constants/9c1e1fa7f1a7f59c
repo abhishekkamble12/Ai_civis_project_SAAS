@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\voice\room_io\_input.py
+# hypothesis_version: 6.151.4
+
+[b'\x00\x00', 0.5, 'RoomIO', 'T', 'accepted_sources', 'duration', 'participant', 'source', 'start reading stream', 'stream closed', 'token_refreshed', 'track_id', 'track_subscribed', 'track_unpublished']

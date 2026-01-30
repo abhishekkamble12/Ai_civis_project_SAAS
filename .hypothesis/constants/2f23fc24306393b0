@@ -1,0 +1,4 @@
+# file: C:\Users\Abhishek\AppData\Roaming\Python\Python312\site-packages\livekit\agents\job.py
+# hypothesis_version: 6.151.4
+
+['JobContext', 'SIP-participant', 'agent-', 'agents_job_context', 'audio_only', 'disconnected', 'hostname', 'job_entrypoint', 'job_user_entrypoint', 'process', 'reason', 'room disconnected', 'session_report.json', 'subscribe_all', 'subscribe_none', 'thread', 'track_published', 'user_initiated', 'video_only', 'w']
