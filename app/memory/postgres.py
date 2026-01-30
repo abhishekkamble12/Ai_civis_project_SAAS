@@ -104,8 +104,8 @@ class PostgresMemory:
                     VALUES ($1, $2, $3)
                     """,
                     user_id,
-                    {"name": "Guest", "role": "guest", "technical_level": "beginner"},
-                    [topic]
+                    json.dumps({"name": "Guest", "role": "guest", "technical_level": "beginner"}),
+                    json.dumps([topic])
                 )
                 return
             
@@ -120,7 +120,7 @@ class PostgresMemory:
                 WHERE user_id = $1
                 """,
                 user_id,
-                updated_memory
+                json.dumps(updated_memory)
             )
 
     async def extract_and_save_user_details(
@@ -150,6 +150,17 @@ class PostgresMemory:
                 }
             else:
                 static_context = row["static_context"] or {}
+                # Ensure static_context is a dictionary
+                if isinstance(static_context, str):
+                    try:
+                        import json
+                        static_context = json.loads(static_context)
+                    except:
+                        static_context = {
+                            "name": "Guest",
+                            "role": "guest", 
+                            "technical_level": "beginner"
+                        }
             
             # Extract name patterns
             name_patterns = [
@@ -196,8 +207,8 @@ class PostgresMemory:
                     VALUES ($1, $2, $3)
                     """,
                     user_id,
-                    static_context,
-                    []
+                    json.dumps(static_context),
+                    json.dumps([])
                 )
             else:
                 await conn.execute(
@@ -207,5 +218,5 @@ class PostgresMemory:
                     WHERE user_id = $1
                     """,
                     user_id,
-                    static_context
+                    json.dumps(static_context)
                 )

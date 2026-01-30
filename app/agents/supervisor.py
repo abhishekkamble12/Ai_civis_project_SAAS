@@ -46,8 +46,8 @@ class SupervisorAgent:
 
     @staticmethod
     def _extract_user_prompt_vars(user_context: UserContext, shared_context: str) -> Dict[str, str]:
-        static = user_context.get("static_context", {})
-        episodic = user_context.get("episodic_memory", [])
+        static = user_context["static_context"]
+        episodic = user_context["episodic_memory"]
 
         name = static.get("name", "Guest")
         role = static.get("role", "guest")

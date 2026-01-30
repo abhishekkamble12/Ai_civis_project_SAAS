@@ -10,10 +10,12 @@ class Settings(BaseSettings):
 
     # Core
     environment: str = Field(default="local")
+    debug: bool = Field(default=False, env="DEBUG")
 
     # LLM
     groq_api_key: Optional[str] = Field(default=None, env="GROQ_API_KEY")
     groq_model_name: str = Field(default="llama-3.3-70b-versatile")
+    openai_api_key: Optional[str] = Field(default=None, env="OPENAI_API_KEY")
 
     # Tools
     firecrawl_api_key: Optional[str] = Field(default=None, env="FIRECRAWL_API_KEY")
@@ -36,6 +38,15 @@ class Settings(BaseSettings):
         default="postgresql://ai:ai_password@localhost:5432/ai_core",
         env="DATABASE_URL",
     )
+    # RAG / Vector DB
+    rag_enabled: bool = Field(default=True, env="RAG_ENABLED")
+
+    # Monitoring & Observability
+    opik_api_key: Optional[str] = Field(default=None, env="OPIK_API_KEY")
+    langsmith_tracing: Optional[str] = Field(default=None, env="LANGSMITH_TRACING")
+    langsmith_endpoint: Optional[str] = Field(default=None, env="LANGSMITH_ENDPOINT")
+    langsmith_api_key: Optional[str] = Field(default=None, env="LANGSMITH_API_KEY")
+    langsmith_project: Optional[str] = Field(default=None, env="LANGSMITH_PROJECT")
 
     class Config:
         env_file = ".env"

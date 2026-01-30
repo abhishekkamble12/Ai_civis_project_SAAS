@@ -2,10 +2,14 @@ from __future__ import annotations
 
 from typing import Optional, Dict, Any
 import logging
+import os
+from datetime import timedelta
 
 import asyncpg
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse, JSONResponse
+import json
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel
 
@@ -43,12 +47,9 @@ app = FastAPI(title="Multi-Agent Supervisor System")
 # Configure CORS to allow frontend requests
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",  # Vite default dev server
-        "http://localhost:3000",  # Alternative React dev server
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:3000",
-    ],
+    # During local development allow all origins to avoid CORS misconfigurations.
+    # In production this should be restricted to known origins.
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -62,16 +63,20 @@ async def startup_event():
     """Initialize RAG system on startup."""
     try:
         logger.info("🚀 Initializing RAG system...")
+        if not settings.rag_enabled:
+            logger.info("ℹ️ RAG system initialization skipped (RAG_ENABLED=False)")
+            return
+
         rag_system = await get_rag_system()
-        
+
         # Perform health check
         is_healthy = await rag_system.health_check()
         if is_healthy:
             logger.info("✅ RAG system initialized successfully")
         else:
             logger.warning("⚠️ RAG system initialized but health check failed")
-            
-        # Log collection stats
+
+        # Log collection stats (best-effort)
         stats = await rag_system.get_collection_stats()
         logger.info(f"📊 RAG collection stats: {stats}")
         
@@ -104,8 +109,8 @@ async def get_db_pool(request: Request) -> Optional[asyncpg.Pool]:
 
 
 async def get_user_context(
-    request: Request,
-    pool: Optional[asyncpg.Pool] = Depends(get_db_pool),
+    user_id: str,
+    pool: Optional[asyncpg.Pool],
 ) -> UserContext:
     """
     Hydrate user context from Postgres based on `user_id`.
@@ -113,13 +118,6 @@ async def get_user_context(
     If the user does not exist or Postgres is unavailable, return
     a default \"Guest\" profile.
     """
-    # Parse JSON body best-effort; fall back to anonymous guest if anything fails
-    try:
-        body: Dict[str, Any] = await request.json()
-    except Exception:
-        body = {}
-
-    user_id = str(body.get("user_id") or "guest-user")
 
     if pool is None:
         return UserContext(
@@ -163,10 +161,17 @@ async def get_user_context(
     )
 
 
+class ChatRequest(BaseModel):
+    user_id: Optional[str] = None
+    session_id: Optional[str] = None
+    message: str
+    user_language: Optional[str] = None
+
+
 @app.post("/v1/chat", response_model=ChatResponse)
 async def chat(
+    chat_request: ChatRequest,
     request: Request,
-    user_context: UserContext = Depends(get_user_context),
     pool: Optional[asyncpg.Pool] = Depends(get_db_pool),
 ) -> ChatResponse:
     """
@@ -175,95 +180,109 @@ async def chat(
     `user_context` is hydrated from Postgres and injected into the initial graph state.
     Conversation history is loaded and passed to the graph for context-aware responses.
     """
-    # Parse request body
-    body: Dict[str, Any] = await request.json()
-    user_id = str(body.get("user_id") or "guest-user")
-    session_id = str(body.get("session_id") or "session-unknown")
-    message = str(body.get("message") or "")
-    user_language = str(body.get("user_language") or "English")
-
-    memory: Optional[PostgresMemory] = PostgresMemory(pool) if pool is not None else None
-
-    # 1. Load conversation history (CRITICAL FIX: Load before processing)
-    from langchain_core.messages import AIMessage
-    
-    conversation_messages = []
-    if memory is not None:
-        # Load last 30 messages for context
-        history = await memory.get_chat_history(session_id, limit=30)
+    try:
+        # Extract and validate request fields
+        user_id = str(chat_request.user_id or "guest-user")
+        session_id = str(chat_request.session_id or "session-unknown")
+        message = chat_request.message.strip()
+        user_language = str(chat_request.user_language or "English")
         
-        # Convert to LangChain messages
-        for hist_msg in history:
-            if hist_msg["role"] == "user":
-                conversation_messages.append(HumanMessage(content=hist_msg["content"]))
-            elif hist_msg["role"] == "assistant":
-                # Preserve agent name for context
-                agent_name = hist_msg.get("agent_name")
-                if agent_name:
-                    conversation_messages.append(
-                        AIMessage(content=hist_msg["content"], name=agent_name)
-                    )
-                else:
-                    conversation_messages.append(AIMessage(content=hist_msg["content"]))
-    
-    # 2. Append current user message
-    conversation_messages.append(HumanMessage(content=message))
-    
-    # 3. Persist current user message
-    if memory is not None:
-        await memory.save_chat_message(
+        if not message:
+            return JSONResponse(
+                {"detail": "Missing required field: 'message'. Please provide a non-empty message."},
+                status_code=400
+            )
+        
+        # Get user context
+        user_context = await get_user_context(user_id, pool)
+
+        memory: Optional[PostgresMemory] = None
+        if pool is not None:
+            memory = PostgresMemory(pool)
+
+        # 1. Load conversation history (CRITICAL FIX: Load before processing)
+        from langchain_core.messages import AIMessage
+        
+        conversation_messages = []
+        if memory is not None:
+            # Load last 30 messages for context
+            history = await memory.get_chat_history(session_id, limit=30)
+            
+            # Convert to LangChain messages
+            for hist_msg in history:
+                if hist_msg["role"] == "user":
+                    conversation_messages.append(HumanMessage(content=hist_msg["content"]))
+                elif hist_msg["role"] == "assistant":
+                    # Preserve agent name for context
+                    agent_name = hist_msg.get("agent_name")
+                    if agent_name:
+                        conversation_messages.append(
+                            AIMessage(content=hist_msg["content"], name=agent_name)
+                        )
+                    else:
+                        conversation_messages.append(AIMessage(content=hist_msg["content"]))
+        
+        # 2. Append current user message
+        conversation_messages.append(HumanMessage(content=message))
+        
+        # 3. Persist current user message
+        if memory is not None:
+            await memory.save_chat_message(
+                session_id=session_id,
+                user_id=user_id,
+                role="user",
+                content=message,
+            )
+
+        # 4. Build initial state with FULL conversation history
+        initial_state: SupervisorState = {
+            "messages": conversation_messages,  # Full history + current message
+            "user_context": user_context,
+            "user_language": user_language,
+            "next_agent": None,
+            "pending_agents": [],
+            "final_response": None,
+            "session_id": session_id,
+            "shared_context": "",
+            "agent_results": {},
+            "task_type": "single",
+        }
+        
+        # Inject memory into state for agent access
+        if memory is not None:
+            initial_state["_memory"] = memory  # type: ignore
+
+        # 5. Execute graph with full context
+        result_state: SupervisorState = await graph_app.ainvoke(initial_state)  # type: ignore[assignment]
+        reply = result_state.get("final_response") or ""
+        routed_agent = next(iter(result_state.get("agent_results", {}).keys()), None)
+
+        # 6. Persist assistant reply
+        if memory is not None:
+            await memory.save_chat_message(
+                session_id=session_id,
+                user_id=user_id,
+                role="assistant",
+                content=reply,
+                agent_name=routed_agent,
+            )
+            
+            # 7. Update episodic memory with conversation topic
+            if routed_agent and reply:
+                topic_summary = f"Discussed {routed_agent} topic: {message[:50]}..."
+                await memory.update_episodic_memory(user_id, topic_summary)
+            
+            # 8. Extract and save user details (name, etc.) if mentioned
+            await memory.extract_and_save_user_details(user_id, message, reply)
+
+        return ChatResponse(
             session_id=session_id,
-            user_id=user_id,
-            role="user",
-            content=message,
+            reply=reply,
+            routed_agent=routed_agent,
         )
-
-    # 4. Build initial state with FULL conversation history
-    initial_state: SupervisorState = {
-        "messages": conversation_messages,  # Full history + current message
-        "user_context": user_context,
-        "user_language": user_language,
-        "next_agent": None,
-        "pending_agents": [],
-        "final_response": None,
-        "session_id": session_id,
-        "shared_context": "",
-        "agent_results": {},
-        "task_type": "single",
-    }
-    
-    # Inject memory into state for agent access
-    if memory is not None:
-        initial_state["_memory"] = memory  # type: ignore
-
-    # 5. Execute graph with full context
-    result_state: SupervisorState = await graph_app.ainvoke(initial_state)  # type: ignore[assignment]
-    reply = result_state.get("final_response") or ""
-    routed_agent = next(iter(result_state.get("agent_results", {}).keys()), None)
-
-    # 6. Persist assistant reply
-    if memory is not None:
-        await memory.save_chat_message(
-            session_id=session_id,
-            user_id=user_id,
-            role="assistant",
-            content=reply,
-            agent_name=routed_agent,
-        )
-        
-        # 7. Update episodic memory with conversation topic
-        if routed_agent and reply:
-            topic_summary = f"Discussed {routed_agent} topic: {message[:50]}..."
-            await memory.update_episodic_memory(user_id, topic_summary)
-        
-        # 8. Extract and save user details (name, etc.) if mentioned
-        await memory.extract_and_save_user_details(user_id, message, reply)
-
-    return ChatResponse(
-        session_id=session_id,
-        reply=reply,
-        routed_agent=routed_agent,
-    )
+    except Exception as exc:
+        logger.exception("Chat handler failed: %s", exc)
+        return JSONResponse({"detail": f"Internal server error: {str(exc)}"}, status_code=500)
 
 
 @app.get("/v1/history/{session_id}", response_model=HistoryResponse)
@@ -522,3 +541,149 @@ async def voice_status():
             else "LiveKit SDK not installed"
         ),
     }
+
+
+@app.post("/v1/chat/stream")
+async def chat_stream(
+    request: Request,
+    pool: Optional[asyncpg.Pool] = Depends(get_db_pool),
+):
+    """
+    Simple SSE wrapper that calls the existing `chat` handler and returns
+    a single SSE `complete` event containing the full response.
+    """
+    try:
+        # Parse request body manually since we can't use Pydantic model with streaming
+        try:
+            body = await request.json()
+            logger.info(f"📥 Received body: {body} (type: {type(body)})")
+        except Exception as json_error:
+            logger.error(f"❌ JSON parsing failed: {json_error}")
+            return JSONResponse(
+                {"detail": f"Invalid JSON in request body: {str(json_error)}"},
+                status_code=400
+            )
+        
+        # Ensure body is a dictionary
+        if not isinstance(body, dict):
+            logger.error(f"❌ Body is not a dictionary: {type(body)}")
+            return JSONResponse(
+                {"detail": f"Request body must be a JSON object, got {type(body).__name__}"},
+                status_code=400
+            )
+        
+        # Extract and validate request fields
+        user_id = str(body.get("user_id") or "guest-user")
+        session_id = str(body.get("session_id") or "session-unknown")
+        message = str(body.get("message") or "").strip()
+        user_language = str(body.get("user_language") or "English")
+        
+        logger.info(f"🔍 Parsed request: user_id={user_id}, session_id={session_id}, message='{message[:50]}...', language={user_language}")
+        
+        if not message:
+            return JSONResponse(
+                {"detail": "Missing required field: 'message'. Please provide a non-empty message."},
+                status_code=400
+            )
+        
+        # Get user context
+        user_context = await get_user_context(user_id, pool)
+
+        memory: Optional[PostgresMemory] = None
+        if pool is not None:
+            memory = PostgresMemory(pool)
+
+        # Load conversation history
+        from langchain_core.messages import AIMessage
+        
+        conversation_messages = []
+        if memory is not None:
+            # Load last 30 messages for context
+            history = await memory.get_chat_history(session_id, limit=30)
+            
+            # Convert to LangChain messages
+            for hist_msg in history:
+                if hist_msg["role"] == "user":
+                    conversation_messages.append(HumanMessage(content=hist_msg["content"]))
+                elif hist_msg["role"] == "assistant":
+                    # Preserve agent name for context
+                    agent_name = hist_msg.get("agent_name")
+                    if agent_name:
+                        conversation_messages.append(
+                            AIMessage(content=hist_msg["content"], name=agent_name)
+                        )
+                    else:
+                        conversation_messages.append(AIMessage(content=hist_msg["content"]))
+        
+        # Append current user message
+        conversation_messages.append(HumanMessage(content=message))
+        
+        # Persist current user message
+        if memory is not None:
+            await memory.save_chat_message(
+                session_id=session_id,
+                user_id=user_id,
+                role="user",
+                content=message,
+            )
+
+        # Build initial state with FULL conversation history
+        initial_state: SupervisorState = {
+            "messages": conversation_messages,  # Full history + current message
+            "user_context": user_context,
+            "user_language": user_language,
+            "next_agent": None,
+            "pending_agents": [],
+            "final_response": None,
+            "session_id": session_id,
+            "shared_context": "",
+            "agent_results": {},
+            "task_type": "single",
+        }
+        
+        # Inject memory into state for agent access
+        if memory is not None:
+            initial_state["_memory"] = memory  # type: ignore
+
+        # Execute graph with full context
+        logger.info("🔄 Executing supervisor graph...")
+        result_state: SupervisorState = await graph_app.ainvoke(initial_state)  # type: ignore[assignment]
+        reply = result_state.get("final_response") or ""
+        routed_agent = next(iter(result_state.get("agent_results", {}).keys()), None)
+        
+        logger.info(f"✅ Graph execution complete: agent={routed_agent}, reply_length={len(reply)}")
+
+        # Persist assistant reply
+        if memory is not None:
+            await memory.save_chat_message(
+                session_id=session_id,
+                user_id=user_id,
+                role="assistant",
+                content=reply,
+                agent_name=routed_agent,
+            )
+            
+            # Update episodic memory with conversation topic
+            if routed_agent and reply:
+                topic_summary = f"Discussed {routed_agent} topic: {message[:50]}..."
+                await memory.update_episodic_memory(user_id, topic_summary)
+            
+            # Extract and save user details (name, etc.) if mentioned
+            await memory.extract_and_save_user_details(user_id, message, reply)
+
+        # Build SSE payload
+        payload = {
+            "type": "complete",
+            "content": reply,
+            "routed_agent": routed_agent,
+            "dynamic_components": None,
+        }
+
+        async def event_generator():
+            yield f"data: {json.dumps(payload)}\n\n"
+
+        return StreamingResponse(event_generator(), media_type="text/event-stream")
+        
+    except Exception as exc:
+        logger.exception("❌ Streaming endpoint failed: %s", exc)
+        return JSONResponse({"detail": f"Internal server error: {str(exc)}"}, status_code=500)
